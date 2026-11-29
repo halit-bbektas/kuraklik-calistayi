@@ -1,0 +1,103 @@
+---
+/**
+ * Rol kartı: koşullar, belgeler ve rolü önceden doldurulmuş form linki.
+ * - Form düğmesi yalnızca başvuru açıkken görünür (aktif yıl); yeni sekmede açılır ve bunu söyler
+ * - Yer tutucu koşullar gösterilmez; hiç koşul yoksa "yakında açıklanacak"
+ * - Belge dosyası public/ içinde yoksa link üretilmez (doğrulama uyarır)
+ */
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import Icon from "./Icon.astro";
+import type { EtkinlikT } from "../veri/semalar";
+import { KOK } from "../veri/yukle";
+import { yol } from "../veri/gezinme";
+import { bilinen, m, yerTutucuMu } from "../veri/yardimci";
+
+type Rol = EtkinlikT["basvuru"]["roller"][number];
+interface Props {
+  rol: Rol;
+  formUrl: string | null; // genel form (yer tutucuysa null)
+  aktif: boolean; // aktif yıl mı (değilse düğme hiç yok)
+}
+const { rol, formUrl, aktif } = Astro.props;
+const IKON: Record<Rol["id"], string> = { ogrenci: "graduation-cap", akademisyen: "book-open", idari: "building-2", konusmaci: "mic" };
+const kosullar = rol.kosullar.map((k) => bilinen(k)).filter((k): k is string => Boolean(k));
+const belgeler = rol.belgeler.filter((b) => existsSync(join(KOK, "public", b.dosya)));
+const hedef = rol.onDoldurulmusUrl && !yerTutucuMu(rol.onDoldurulmusUrl) ? rol.onDoldurulmusUrl : formUrl;
+---
+
+<li class="rol-karti" id={`rol-${rol.id}`}>
+  <div class="rol-karti__bas">
+    <span class="rol-karti__ikon" aria-hidden="true">
+      <Icon ad={IKON[rol.id]} boyut={24} />
+    </span>
+    <h3 class="rol-karti__baslik">{m(rol.baslik)}</h3>
+  </div>
+  {
+    kosullar.length ? (
+      <ul class="rol-karti__kosullar">
+        {kosullar.map((k) => (
+          <li>
+            <Icon ad="check" boyut={16} />
+            <span>{k}</span>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="rol-karti__yakinda">Katılım koşulları yakında açıklanacak.</p>
+    )
+  }
+  {
+    belgeler.length > 0 && (
+      <ul class="rol-karti__belgeler" aria-label="Belgeler">
+        {belgeler.map((b) => (
+          <li>
+            <a href={yol(b.dosya)} download>
+              <Icon ad="file-down" boyut={16} />
+              {m(b.ad)}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  {
+    aktif && hedef && (
+      <a class="buton buton--birincil rol-karti__cta" href={hedef} target="_blank" rel="noopener noreferrer" data-goster="basvuruAcik sonGunler">
+        {m(rol.baslik)} olarak başvur
+        <Icon ad="external-link" />
+        <span class="sr-only">(başvuru formu yeni sekmede açılır)</span>
+      </a>
+    )
+  }
+</li>
+
+<style>
+  .rol-karti {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    padding-top: calc(var(--space-6) + 4px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    box-shadow: var(--e2);
+  }
+  .rol-karti::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: linear-gradient(90deg, var(--primary-600), var(--secondary-500)); }
+  .rol-karti__bas { display: flex; align-items: center; gap: var(--space-4); }
+  .rol-karti__ikon { flex: none; display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: linear-gradient(135deg, var(--primary-600), #0b7a8a); color: #fff; box-shadow: 0 10px 22px -12px rgb(1 88 164 / 0.7); }
+  .rol-karti__baslik { margin: 0; font-size: var(--fs-h3); }
+  @media (max-width: 479px) {
+    .rol-karti { padding: var(--space-5); padding-top: calc(var(--space-5) + 4px); }
+  }
+  .rol-karti__kosullar { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+  .rol-karti__kosullar li { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--fs-small); color: var(--text-2); }
+  .rol-karti__kosullar :global(.ikon) { margin-top: 4px; color: var(--success-600); }
+  .rol-karti__yakinda { margin: 0; font-size: var(--fs-small); color: var(--text-muted); }
+  .rol-karti__belgeler { list-style: none; margin: 0; padding: 0; }
+  .rol-karti__belgeler a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); font-size: var(--fs-small); font-weight: 600; }
+  .rol-karti__cta { margin-top: auto; width: 100%; }
+</style>

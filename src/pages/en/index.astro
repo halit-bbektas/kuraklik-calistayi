@@ -1,0 +1,127 @@
+---
+/**
+ * /en/ — kısa İngilizce özet sayfası.
+ * - YALNIZCA JSON'daki `en` alanlarını kullanır; çevirisi olmayan içerik çevrilmez/uydurulmaz,
+ *   "ayrıntılar Türkçe" denir ve Türkçe sayfalara link verilir.
+ * - site.json → diller "en" içermiyorsa ana sayfaya yönlendiren küçük bir sayfa üretilir (sitemap'e girmez).
+ */
+import Temel from "../../layouts/Temel.astro";
+import Icon from "../../components/Icon.astro";
+import { aktifYil, veriyiAl } from "../../veri/yukle";
+import { yol } from "../../veri/gezinme";
+import { saatAraligi, yerMetni, tarihAraligi } from "../../veri/etkinlik-bilgi";
+import { bilinen, m, tarihYaz } from "../../veri/yardimci";
+
+const v = veriyiAl();
+const acik = v.site.diller.includes("en");
+const { etkinlik: e, yil } = aktifYil();
+const sira = (n: number) => `${n}${["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10 < 4 ? n % 10 : 0]}`;
+const ad = e.ad.en ?? v.site.siteAdi.en ?? null;
+const ozet = e.ozet.en && bilinen({ tr: e.ozet.en }) ? e.ozet.en : null;
+const tarih = tarihAraligi(e, "en");
+const saat = saatAraligi(e);
+const yer = yerMetni(e) ?? bilinen(e.mekan.adres);
+const logolar = new Map(v.logolar.map((l) => [l.id, l]));
+const duzenleyenler = e.paydaslar.filter((p) => p.rol === "katki").map((p) => m(logolar.get(p.logoId)?.ad, "en"));
+const linkler = [
+  { ad: "Programme", href: yol(`/${yil}/program/`) },
+  { ad: "Committees", href: yol(`/${yil}/kurullar/`) },
+  { ad: "Registration", href: yol(`/${yil}/basvuru/`) },
+  { ad: "Contact", href: yol("/iletisim/") },
+];
+---
+
+{
+  acik ? (
+    <Temel
+      dil="en"
+      baslik="Overview"
+      aciklama={ozet ?? `${ad ?? m(e.ad)} — Kırşehir Ahi Evran University, Türkiye.`}
+      alternatif={{ tr: "/", en: "/en/" }}
+    >
+      <section class="en" aria-labelledby="en-baslik">
+        <div class="container-dar">
+          <p class="en__ust">
+            {e.sira ? `${sira(e.sira)} ` : ""}Workshop · <span lang="tr">Kırşehir, Türkiye</span> · {yil}
+          </p>
+          <h1 id="en-baslik">{ad ?? <span lang="tr">{m(e.ad)}</span>}</h1>
+          {ozet ? (
+            <p class="en__ozet">{ozet}</p>
+          ) : (
+            <p class="en__not">
+              <Icon ad="info" boyut={20} />
+              Detailed information about this workshop is currently available in Turkish only. The links below lead to the Turkish pages.
+            </p>
+          )}
+          <dl class="en__bilgi">
+            <div>
+              <dt>Date</dt>
+              <dd>{tarih ?? "To be announced"}</dd>
+            </div>
+            <div>
+              <dt>Time</dt>
+              <dd>{saat ?? "To be announced"}</dd>
+            </div>
+            <div>
+              <dt>Venue</dt>
+              <dd>{yer ? <span lang="tr">{yer}</span> : "To be announced"}</dd>
+            </div>
+            <div>
+              <dt>Host</dt>
+              <dd>{m(v.site.kurum.ad, "en")}</dd>
+            </div>
+          </dl>
+          {duzenleyenler.length > 0 && (
+            <>
+              <h2>Contributors</h2>
+              <ul class="en__liste">
+                {duzenleyenler.map((d) => (
+                  <li>{d}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          <h2>Pages (in Turkish)</h2>
+          <ul class="en__linkler">
+            {linkler.map((l) => (
+              <li>
+                <a href={l.href} hreflang="tr">
+                  {l.ad} <Icon ad="arrow-right" boyut={16} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </Temel>
+  ) : (
+    <html lang="tr">
+      <head>
+        <meta charset="utf-8" />
+        <title>Yönlendiriliyor</title>
+        <meta http-equiv="refresh" content={`0;url=${yol("/")}`} />
+        <meta name="robots" content="noindex" />
+      </head>
+      <body>
+        <p>
+          <a href={yol("/")}>Ana sayfaya gidin</a>
+        </p>
+      </body>
+    </html>
+  )
+}
+
+<style>
+  .en { padding-block: var(--space-16) var(--section-y); background: linear-gradient(180deg, var(--primary-50), var(--bg) 320px); }
+  .en__ust { margin: 0 0 var(--space-3); font-size: var(--fs-h6); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--primary-700); }
+  .en h1 { font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem); }
+  .en h2 { margin-top: var(--space-10); font-size: var(--fs-h3); }
+  .en__ozet { font-size: var(--fs-h4); color: var(--text-2); }
+  .en__not { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-4) var(--space-5); border-radius: var(--r-md); background: var(--primary-50); color: var(--primary-800); }
+  .en__bilgi { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin: var(--space-8) 0 0; padding: var(--space-5); border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+  .en__bilgi dt { font-size: var(--fs-caption); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+  .en__bilgi dd { margin: var(--space-1) 0 0; font-weight: 600; }
+  .en__liste { margin: 0; padding-left: var(--space-6); }
+  .en__linkler { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+  .en__linkler a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); font-weight: 600; }
+</style>

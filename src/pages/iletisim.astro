@@ -1,0 +1,127 @@
+---
+/**
+ * /iletisim/ — iletişim. Form yok: mailto (konu önceden dolu) ve tel linkleri.
+ * Yer tutucu bilgi gösterilmez; hiç bilgi yoksa "yakında eklenecek".
+ */
+import Temel from "../layouts/Temel.astro";
+import SayfaBasi from "../components/SayfaBasi.astro";
+import SosyalIkon from "../components/SosyalIkon.astro";
+import Icon from "../components/Icon.astro";
+import { aktifYil, veriyiAl } from "../veri/yukle";
+import { yol } from "../veri/gezinme";
+import { bilinen, yerTutucuMu } from "../veri/yardimci";
+
+const { site } = veriyiAl();
+const { yil } = aktifYil();
+const ilt = site.iletisim;
+const konu = encodeURIComponent(`Çalıştay ${yil} - Soru`);
+const tel = (t: string) => `tel:${t.replace(/[^\d+]/g, "")}`;
+const eposta = yerTutucuMu(ilt.eposta) ? null : ilt.eposta;
+const telefon = ilt.telefon && !yerTutucuMu(ilt.telefon) ? ilt.telefon : null;
+const adres = bilinen(ilt.adres);
+const sorumlular = ilt.sorumlular.filter((s) => !yerTutucuMu(s.adSoyad));
+const bilgiVar = Boolean(eposta || telefon || adres || sorumlular.length);
+const AG = { x: "X", instagram: "Instagram", linkedin: "LinkedIn", youtube: "YouTube", facebook: "Facebook" } as const;
+---
+
+<Temel baslik="İletişim" aciklama="Çalıştay düzenleme ekibine ulaşın: e-posta, telefon ve adres.">
+  <SayfaBasi baslik="İletişim" aciklama="Çalıştayla ilgili sorularınız için düzenleme ekibine ulaşabilirsiniz." />
+  <div class="container iletisim">
+    {
+      bilgiVar ? (
+        <div class="izgara">
+          {(eposta || telefon || adres) && (
+            <section class="kart" aria-labelledby="genel">
+              <h2 id="genel">Genel iletişim</h2>
+              <ul class="liste">
+                {eposta && (
+                  <li>
+                    <Icon ad="mail" />
+                    <a href={`mailto:${eposta}?subject=${konu}`}>{eposta}</a>
+                  </li>
+                )}
+                {telefon && (
+                  <li>
+                    <Icon ad="phone" />
+                    <a href={tel(telefon)}>{telefon}</a>
+                  </li>
+                )}
+                {adres && (
+                  <li>
+                    <Icon ad="map-pin" />
+                    <span>{adres}</span>
+                  </li>
+                )}
+              </ul>
+            </section>
+          )}
+          {sorumlular.map((s) => (
+            <section class="kart" aria-label={s.adSoyad}>
+              <h2>{s.adSoyad}</h2>
+              {bilinen(s.gorev) && <p class="gorev">{bilinen(s.gorev)}</p>}
+              <ul class="liste">
+                {!yerTutucuMu(s.eposta) && (
+                  <li>
+                    <Icon ad="mail" />
+                    <a href={`mailto:${s.eposta}?subject=${konu}`}>{s.eposta}</a>
+                  </li>
+                )}
+                {s.telefon && !yerTutucuMu(s.telefon) && (
+                  <li>
+                    <Icon ad="phone" />
+                    <a href={tel(s.telefon)}>{s.telefon}</a>
+                  </li>
+                )}
+              </ul>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <p class="yakinda">İletişim bilgileri yakında eklenecek.</p>
+      )
+    }
+
+    {
+      site.sosyal.length > 0 && (
+        <section class="blok" aria-labelledby="sosyal">
+          <h2 id="sosyal">Sosyal medya</h2>
+          <ul class="sosyal">
+            {site.sosyal.map((s) => (
+              <li>
+                <a href={s.url} target="_blank" rel="noopener noreferrer">
+                  <SosyalIkon ag={s.ag} />
+                  {AG[s.ag]}
+                  <span class="sr-only"> (yeni sekmede açılır)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <p class="ek">
+      Sık sorulan sorular için <a href={yol("/sss/")}>SSS</a> sayfasına bakabilirsiniz.
+    </p>
+  </div>
+</Temel>
+
+<style>
+  .iletisim { padding-block: var(--space-10) var(--section-y); }
+  .izgara { display: grid; gap: var(--space-4); }
+  @media (min-width: 768px) {
+    .izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .kart { padding: var(--space-6); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--e1); }
+  .kart h2 { margin: 0 0 var(--space-2); font-size: var(--fs-h4); }
+  .gorev { margin: 0 0 var(--space-3); color: var(--text-2); }
+  .liste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+  .liste li { display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap); }
+  .liste :global(.ikon) { color: var(--primary-600); }
+  .yakinda { padding: var(--space-5); border: 1px dashed var(--border-strong); border-radius: var(--r-lg); background: var(--bg-alt); color: var(--text-2); }
+  .blok { margin-top: var(--space-12); }
+  .blok h2 { font-size: var(--fs-h3); }
+  .sosyal { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-4); }
+  .sosyal a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); font-weight: 600; }
+  .ek { margin-top: var(--space-12); color: var(--text-2); }
+</style>

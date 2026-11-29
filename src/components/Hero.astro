@@ -1,0 +1,372 @@
+---
+/**
+ * Hero: 5 saniyede ne / ne zaman / nerede / nasıl.
+ * Sol: üst satır, durum rozeti, H1 (temanın vurgusu yeşil), özet, aşamaya göre en fazla 2 CTA.
+ * Sağ: tarih kartı (gün, ay, saat, yer, geri sayım, takvime ekle). Fotoğraf gelince eklenebilir.
+ * Bilinmeyen bilgi "[ ]" olarak değil, "yakında açıklanacak" olarak gösterilir.
+ */
+import Icon from "./Icon.astro";
+import DurumRozeti from "./DurumRozeti.astro";
+import Bilinmiyor from "./Bilinmiyor.astro";
+import TakvimeEkle from "./TakvimeEkle.astro";
+import type { Asama } from "../veri/semalar";
+import { aktifYil, veriyiAl } from "../veri/yukle";
+import { yol } from "../veri/gezinme";
+import { etkinlikTakvimOlayi, saatAraligi, yerMetni } from "../veri/etkinlik-bilgi";
+import { ayYilYaz, bilinen, gunYaz, haftaGunuYaz, m } from "../veri/yardimci";
+import { basZaman, gunTR } from "../veri/zaman";
+
+const v = veriyiAl();
+const { etkinlik: e, yil } = aktifYil();
+const oncekiYil = Object.keys(v.yillar).map(Number).filter((y) => y < yil).sort((a, b) => b - a)[0];
+
+// Başlık: adVurgu varsa o kısım vurgulanır
+const ad = m(e.ad);
+const vurgu = e.adVurgu ? m(e.adVurgu) : "";
+const vi = vurgu ? ad.indexOf(vurgu) : -1;
+const parcalar = vi >= 0 ? [ad.slice(0, vi), vurgu, ad.slice(vi + vurgu.length)] : [ad, "", ""];
+const altBaslik = bilinen(e.altBaslik);
+
+// Banner logoları: ev sahibi + destekleyenler (eşit görsel ağırlık)
+const logoMap = new Map(v.logolar.map((l) => [l.id, l]));
+const bannerLogolari = e.paydaslar
+  .filter((p) => p.rol === "duzenleyen" || p.rol === "destekleyen")
+  .map((p) => logoMap.get(p.logoId))
+  .filter((l): l is NonNullable<typeof l> => Boolean(l))
+  .map((l) => ({ logo: l, boyut: { yukseklik: 56, genislik: Math.round(56 * l.oran) } })); // banner: hepsi aynı yükseklikte
+
+// Tarih kartı: çok günlüyse "22–24" + "Aralık 2027" + "Çarşamba – Cuma"
+const cokGun = Boolean(e.baslangic && e.bitis && gunTR(e.baslangic) !== gunTR(e.bitis));
+const gunMetni = e.baslangic ? (cokGun ? `${gunYaz(e.baslangic)}–${gunYaz(e.bitis!)}` : gunYaz(e.baslangic)) : "";
+const programdaSaatVar = v.yillar[yil].program.oturumlar.some((o) => o.baslangic.includes("T"));
+const haftaGunu = e.baslangic ? (cokGun ? `${haftaGunuYaz(e.baslangic)} – ${haftaGunuYaz(e.bitis!)}` : haftaGunuYaz(e.baslangic)) : "";
+
+const saat = saatAraligi(e);
+const yer = yerMetni(e) ?? bilinen(e.mekan.adres);
+const BICIM = { "yuz-yuze": "Yüz yüze", "cevrim-ici": "Çevrim içi", karma: "Yüz yüze ve çevrim içi" } as const;
+
+type Eylem = { etiket: string; href: string; birincil: boolean; goster: Asama[]; harici?: boolean };
+const eylemler: Eylem[] = [
+  { etiket: "Çalıştay hakkında", href: yol(`/${yil}/hakkinda/`), birincil: true, goster: ["yakinda"] },
+  ...(oncekiYil
+    ? [{ etiket: `${oncekiYil} çalıştayı`, href: yol(`/${oncekiYil}/hakkinda/`), birincil: false, goster: ["yakinda"] as Asama[] }]
+    : []),
+  { etiket: "Başvur", href: yol(`/${yil}/basvuru/`), birincil: true, goster: ["basvuruAcik", "sonGunler"] },
+  { etiket: "Başvuru ayrıntıları", href: yol(`/${yil}/basvuru/`), birincil: true, goster: ["kontenjanDoldu"] },
+  { etiket: "Programı gör", href: yol(`/${yil}/program/`), birincil: true, goster: ["basvuruKapandi", "etkinlikGunu", "arsiv"] },
+  {
+    etiket: "Programı gör",
+    href: yol(`/${yil}/program/`),
+    birincil: false,
+    goster: ["basvuruAcik", "sonGunler", "kontenjanDoldu"],
+  },
+  ...(e.etkinlikGunu?.canliYayinUrl
+    ? [{ etiket: "Canlı yayın", href: e.etkinlikGunu.canliYayinUrl, birincil: false, goster: ["etkinlikGunu"] as Asama[], harici: true }]
+    : []),
+].sort((a, b) => Number(b.birincil) - Number(a.birincil)); // her aşamada birincil düğme önce
+const ONCE = "yakinda basvuruAcik sonGunler kontenjanDoldu basvuruKapandi etkinlikGunu"; // etkinlik sonrası ("arsiv" aşaması) hariç
+---
+
+<section class="hero" aria-labelledby="hero-baslik">
+  <div class="container hero__ic">
+    <div class="hero__metin">
+      {
+        bannerLogolari.length > 0 && (
+          <ul class="hero__logolar" aria-label="Düzenleyen ve destekleyen kurumlar">
+            {bannerLogolari.map(({ logo, boyut }) => (
+              <li>
+                <img src={yol(logo.dosya)} width={boyut.genislik} height={boyut.yukseklik} alt={m(logo.ad)} />
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      <p class="hero__ust">{m(v.site.kurum.ad)}</p>
+      <DurumRozeti etkinlik={e} />
+      <h1 id="hero-baslik" class="hero__baslik">
+        {parcalar[0]}{parcalar[1] && <span class="hero__vurgu">{parcalar[1]}</span>}{parcalar[2]}
+      </h1>
+      {altBaslik && <p class="hero__alt-baslik">{altBaslik}</p>}
+      <div class="hero__eylemler">
+        {
+          eylemler.map((x) => (
+            <a
+              class:list={["buton", x.birincil ? "buton--birincil" : "buton--ikincil"]}
+              href={x.href}
+              data-goster={x.goster.join(" ")}
+              {...(x.harici ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            >
+              {x.etiket}
+              {x.birincil && <Icon ad="arrow-right" />}
+              {x.harici && <span class="sr-only">(yeni sekmede açılır)</span>}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
+    <aside class="tarih-karti" aria-label="Tarih ve yer">
+      {
+        e.baslangic ? (
+          <p class:list={["tarih-karti__tarih", { "tarih-karti__tarih--aralik": cokGun }]}>
+            <span class="tarih-karti__gun">{gunMetni}</span>
+            <span class="tarih-karti__ay">
+              {ayYilYaz(e.bitis ?? e.baslangic)}
+              <span class="tarih-karti__haftagunu">{haftaGunu}</span>
+            </span>
+          </p>
+        ) : (
+          <p class="tarih-karti__yakinda">
+            <Icon ad="calendar" boyut={24} />
+            Tarih yakında açıklanacak
+          </p>
+        )
+      }
+      <ul class="tarih-karti__liste">
+        <li>
+          <Icon ad="clock" />
+          <span>
+            {saat ??
+              (programdaSaatVar ? <a href={yol(`/${yil}/program/`)}>Saatler gün gün programda</a> : <Bilinmiyor onEk="Saat" />)}
+          </span>
+        </li>
+        <li>
+          <Icon ad="map-pin" />
+          <span>{yer ?? <Bilinmiyor onEk="Yer" />}</span>
+        </li>
+        <li>
+          <Icon ad="users" />
+          <span>{BICIM[e.katilimBicimi]}</span>
+        </li>
+      </ul>
+      {e.baslangic && <p class="tarih-karti__geri-sayim" data-geri-sayim data-hedef={basZaman(e.baslangic)} hidden />}
+      <div data-goster={ONCE}>
+        <TakvimeEkle olay={etkinlikTakvimOlayi(v.site, e)} icsHref={yol(`/${yil}/takvim.ics`)} />
+      </div>
+    </aside>
+  </div>
+  <svg class="hero__dalga" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d="M0 52 C 180 88 360 20 600 36 S 1020 92 1260 50 S 1440 30 1440 30 V90 H0 Z" />
+  </svg>
+</section>
+
+<script>
+  import "../scripts/geri-sayim";
+</script>
+
+<style>
+  .hero {
+    --text: var(--su-metin);
+    --text-2: var(--su-metin-2);
+    --text-muted: var(--su-metin-soluk);
+    --link: #ffffff;
+    --link-hover: var(--su-vurgu-1);
+    --border: rgb(255 255 255 / 0.18);
+    --focus: var(--focus-on-dark);
+    color: var(--su-metin-2);
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding-block: var(--space-12) calc(var(--space-16) + 56px);
+    background: var(--su-zemin);
+  }
+  /* Hafif nokta dokusu: derinlik verir, okunurluğu etkilemez */
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1.2px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+  }
+  @media (min-width: 1024px) {
+    .hero { padding-block: var(--space-20) calc(var(--space-24) + 56px); }
+  }
+  .hero__dalga {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    width: 100%;
+    height: clamp(40px, 6vw, 90px);
+    display: block;
+  }
+  .hero__dalga path { fill: var(--bg); }
+  .hero :global(.buton--birincil) { background: #fff; color: var(--primary-800); box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.5); }
+  .hero :global(.buton--ikincil) { background: rgb(255 255 255 / 0.06); color: #fff; border-color: rgb(255 255 255 / 0.55); }
+  @media (hover: hover) {
+    .hero :global(.buton--birincil:hover) { background: var(--primary-50); color: var(--primary-900); box-shadow: 0 14px 34px -12px rgb(0 0 0 / 0.55); }
+    .hero :global(.buton--ikincil:hover) { background: rgb(255 255 255 / 0.14); color: #fff; }
+  }
+  .hero__ic {
+    display: grid;
+    gap: var(--space-10);
+    align-items: center;
+  }
+  @media (min-width: 1024px) {
+    .hero__ic { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--space-12); }
+  }
+
+  .hero__metin { display: grid; justify-items: start; gap: var(--space-5); }
+  .hero__ust {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0;
+    font-size: var(--fs-h6);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--su-vurgu-1);
+  }
+  .hero__ust::before {
+    content: "";
+    width: 28px;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--su-vurgu-1), var(--su-vurgu-2), var(--accent-400));
+  }
+  .hero__baslik {
+    margin: 0;
+    font-size: clamp(2.25rem, 1.4rem + 2.9vw, 3.5rem);
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+    max-width: 23ch;
+  }
+  .hero__vurgu { color: var(--su-vurgu-1); } /* gradyan desteklenmezse */
+  @supports ((background-clip: text) or (-webkit-background-clip: text)) {
+    /* İki uç da koyu zeminde ≥ 9:1 */
+    .hero__vurgu {
+      background: linear-gradient(100deg, var(--su-vurgu-1) 5%, var(--su-vurgu-2) 95%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+  }
+  @media (forced-colors: active) {
+    .hero__vurgu { background: none; color: CanvasText; }
+  }
+  .hero__logolar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-5);
+    margin: 0 0 var(--space-1);
+    padding: var(--space-2) var(--space-5);
+    list-style: none;
+    background: #fff;
+    border-radius: var(--r-full);
+    box-shadow: 0 12px 30px -14px rgb(0 0 0 / 0.55);
+  }
+  .hero__logolar li + li { padding-left: var(--space-5); border-left: 1px solid var(--neutral-200); }
+  .hero__logolar img { display: block; max-width: none; height: 40px; width: auto; object-fit: contain; }
+  @media (min-width: 640px) {
+    .hero__logolar img { height: 48px; }
+  }
+  .hero__alt-baslik {
+    margin: 0;
+    max-width: 48ch;
+    font-family: var(--font-heading);
+    font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--su-metin-2);
+  }
+  .hero__eylemler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+  @media (max-width: 639px) {
+    .hero { padding-block: var(--space-8) calc(var(--space-10) + 40px); }
+    .hero__ic { gap: var(--space-8); }
+    .hero__metin { gap: var(--space-4); }
+    .hero__eylemler { width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+    .hero__eylemler .buton { padding-inline: var(--space-3); }
+    .hero__alt-baslik { font-size: 1.0625rem; }
+    .tarih-karti { padding: var(--space-6); gap: var(--space-4); border-radius: var(--r-lg); }
+    .tarih-karti__tarih, .tarih-karti__yakinda { padding-bottom: var(--space-4); }
+    .tarih-karti__tarih--aralik .tarih-karti__gun { font-size: 2.75rem; }
+    .tarih-karti__liste { gap: var(--space-2); }
+  }
+
+  /* Tarih kartı */
+  .tarih-karti {
+    display: grid;
+    gap: var(--space-5);
+    padding: var(--space-8);
+    --text: var(--neutral-900);
+    --text-2: var(--neutral-700);
+    --text-muted: var(--neutral-600);
+    --link: var(--primary-600);
+    --link-hover: var(--primary-700);
+    --border: var(--neutral-200);
+    --focus: var(--primary-500);
+    color: var(--text);
+    background: var(--surface);
+    border-radius: var(--r-xl);
+    box-shadow: 0 30px 70px -24px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.4);
+  }
+  .tarih-karti__tarih {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin: 0;
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--border);
+  }
+  .tarih-karti__gun {
+    font-family: var(--font-heading);
+    font-size: 4rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--primary-600);
+    font-variant-numeric: tabular-nums;
+  }
+  .tarih-karti__ay {
+    display: grid;
+    font-family: var(--font-heading);
+    font-size: var(--fs-h4);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .tarih-karti__tarih--aralik { flex-wrap: wrap; row-gap: var(--space-2); }
+  .tarih-karti__tarih--aralik .tarih-karti__gun { font-size: 3.25rem; white-space: nowrap; }
+  .tarih-karti__haftagunu { font-family: var(--font-body); font-size: var(--fs-small); font-weight: 500; color: var(--text-muted); }
+  .tarih-karti__yakinda {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0;
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-heading);
+    font-size: var(--fs-h4);
+    font-weight: 700;
+    color: var(--text-2);
+  }
+  .tarih-karti__liste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+  .tarih-karti__liste li { display: flex; gap: var(--space-3); align-items: center; }
+  .tarih-karti__liste :global(.ikon) {
+    flex: none;
+    box-sizing: content-box;
+    padding: 7px;
+    border-radius: var(--r-md);
+    background: var(--primary-50);
+    color: var(--primary-600);
+  }
+  .tarih-karti__geri-sayim {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--r-md);
+    background: var(--secondary-50);
+    color: var(--secondary-700);
+    font-weight: 600;
+    font-size: var(--fs-small);
+  }
+</style>

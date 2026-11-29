@@ -1,0 +1,12 @@
+{
+  "json.schemas": [
+    { "fileMatch": ["/data/site.json"], "url": "./schemas/site.schema.json" },
+    { "fileMatch": ["/data/ortak/logolar.json"], "url": "./schemas/logolar.schema.json" },
+    { "fileMatch": ["/data/ortak/sss.json", "/data/*/sss.json"], "url": "./schemas/sss.schema.json" },
+    { "fileMatch": ["/data/*/etkinlik.json"], "url": "./schemas/etkinlik.schema.json" },
+    { "fileMatch": ["/data/*/program.json"], "url": "./schemas/program.schema.json" },
+    { "fileMatch": ["/data/*/kisiler.json"], "url": "./schemas/kisiler.schema.json" },
+    { "fileMatch": ["/data/*/kurullar.json"], "url": "./schemas/kurullar.schema.json" },
+    { "fileMatch": ["/data/*/duyurular.json"], "url": "./schemas/duyurular.schema.json" }
+  ]
+}

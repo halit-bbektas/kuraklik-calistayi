@@ -1,0 +1,65 @@
+---
+/** Duyuru kartı: tarih, tür etiketi, başlık, metin (güvenli mini Markdown), isteğe bağlı link. */
+import Icon from "./Icon.astro";
+import { DUYURU_TUR, type YilDuyurusu } from "../veri/icerik-bilgi";
+import { yol } from "../veri/gezinme";
+import { m, mdLite, tarihYaz } from "../veri/yardimci";
+
+interface Props {
+  duyuru: YilDuyurusu;
+  baslikDuzeyi?: 2 | 3;
+  ozet?: boolean; // ana sayfada kısa gösterim (metin yok, sayfaya link)
+}
+const { duyuru: d, baslikDuzeyi = 3, ozet = false } = Astro.props;
+const Baslik = `h${baslikDuzeyi}` as "h2" | "h3";
+const taban = import.meta.env.BASE_URL.replace(/\/$/, "");
+const link = d.link ? (d.link.startsWith("/") ? yol(d.link) : d.link) : null;
+const dis = Boolean(link && /^https?:/.test(link));
+---
+
+<article class:list={["duyuru", `duyuru--${d.tur}`]} id={ozet ? undefined : `duyuru-${d.id}`}>
+  <p class="duyuru__ust">
+    <time datetime={d.tarih}>{tarihYaz(d.tarih)}</time>
+    <span class:list={["tur", `tur--${d.tur}`]}>{DUYURU_TUR[d.tur]}</span>
+    {d.sabit && !ozet && <span class="tur tur--sabit"><Icon ad="pin" boyut={16} /> Sabitlendi</span>}
+  </p>
+  <Baslik class="duyuru__baslik">
+    {ozet ? <a href={yol(`/duyurular/#duyuru-${d.id}`)}>{m(d.baslik)}</a> : m(d.baslik)}
+  </Baslik>
+  {!ozet && <div class="duyuru__metin" set:html={mdLite(m(d.metin), baslikDuzeyi + 1, taban)} />}
+  {
+    !ozet && link && (
+      <a class="duyuru__link" href={link} {...(dis ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+        Ayrıntılar <Icon ad="arrow-right" boyut={16} />
+        {dis && <span class="sr-only">(yeni sekmede açılır)</span>}
+      </a>
+    )
+  }
+</article>
+
+<style>
+  .duyuru {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-5) var(--space-6);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary-200);
+    border-radius: var(--r-md);
+    scroll-margin-top: calc(var(--header-h) + 24px);
+  }
+  .duyuru--acil { border-left-color: var(--error-600); }
+  .duyuru--program { border-left-color: var(--accent-500); }
+  .duyuru--basvuru { border-left-color: var(--secondary-600); }
+  .duyuru__ust { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; font-size: var(--fs-small); color: var(--text-muted); }
+  .tur { display: inline-flex; align-items: center; gap: var(--space-1); padding: 2px var(--space-2); border-radius: var(--r-xs); font-size: var(--fs-caption); font-weight: 600; background: var(--neutral-100); color: var(--neutral-700); }
+  .tur--acil { background: var(--error-50); color: var(--error-600); }
+  .tur--program { background: var(--warning-50); color: var(--warning-700); }
+  .tur--basvuru { background: var(--success-50); color: var(--success-600); }
+  .tur--sabit { background: var(--primary-50); color: var(--primary-700); }
+  .duyuru__baslik { margin: 0; font-size: var(--fs-h4); }
+  .duyuru__baslik a { color: var(--text); text-decoration-color: var(--primary-200); }
+  .duyuru__metin { color: var(--text-2); }
+  .duyuru__metin :global(p:last-child) { margin-bottom: 0; }
+  .duyuru__link { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); justify-self: start; font-weight: 600; }
+</style>

@@ -1,0 +1,337 @@
+---
+/**
+ * /<yıl>/program/ — etkileşimli program
+ * - Güne göre gruplu; çok günlüyse gün sekmeleri (ARIA tablist; JS yoksa bütün günler alt alta görünür)
+ * - Takvim: tüm program (.ics) + her oturum (.ics / Google) — statik dosyalar
+ * - PDF: public/docs/<yıl>/program.pdf varsa link çıkar (npm run pdf üretir)
+ * - Etkinlik günü "şu an / sıradaki" vurgusu (tarayıcı saatiyle)
+ * - Program yoksa boş durum metni
+ */
+import { existsSync, statSync } from "node:fs";
+import { join } from "node:path";
+import type { GetStaticPaths } from "astro";
+import Temel from "../../../layouts/Temel.astro";
+import SayfaBasi from "../../../components/SayfaBasi.astro";
+import OturumKarti from "../../../components/OturumKarti.astro";
+import TakvimeEkle from "../../../components/TakvimeEkle.astro";
+import Icon from "../../../components/Icon.astro";
+import BosDurum from "../../../components/BosDurum.astro";
+import { KOK, veriyiAl } from "../../../veri/yukle";
+import { yol } from "../../../veri/gezinme";
+import { tamUrl } from "../../../veri/seo";
+import { etkinlikTakvimOlayi, saatAraligi, tarihAraligi, yerMetni } from "../../../veri/etkinlik-bilgi";
+import { gunAltBasligi, gunBasligi, gunlereBol, oturumTakvimOlayi, takvimlik } from "../../../veri/program-bilgi";
+import { sonZaman } from "../../../veri/zaman";
+import { bilinen, gunAyYaz, haftaGunuYaz, m, yerTutucuMu } from "../../../veri/yardimci";
+
+export const getStaticPaths = (() =>
+  Object.keys(veriyiAl().yillar).map((yil) => ({ params: { yil } }))) satisfies GetStaticPaths;
+
+const v = veriyiAl();
+const yil = Number(Astro.params.yil);
+const { etkinlik: e, program, kisiler: kisiListesi } = v.yillar[yil];
+const kisiler = new Map(kisiListesi.map((k) => [k.id, k]));
+const salonlar = new Map(program.salonlar.map((s) => [s.id, m(s.ad)]));
+const gunler = gunlereBol(program);
+const oturumVar = program.oturumlar.length > 0;
+const gecmis = Boolean(e.bitis && Date.parse(sonZaman(e.bitis)) < Date.now()); // geçmiş etkinliğe takvim linki gösterilmez
+
+const etkinlikSayisi = program.oturumlar.filter((o) => o.tur !== "ara").length;
+
+// PDF (varsa)
+const pdfYolu = `/docs/${yil}/program.pdf`;
+const pdfTam = join(KOK, "public", pdfYolu);
+const pdfKB = existsSync(pdfTam) ? Math.max(1, Math.round(statSync(pdfTam).size / 1024)) : null;
+
+const tarih = tarihAraligi(e);
+const saat = saatAraligi(e);
+const yer = yerMetni(e) ?? bilinen(e.mekan.adres);
+const aciklama = [tarih, saat, yer].filter(Boolean).join(" · ") || `${yil} çalıştayının programı`;
+---
+
+<Temel baslik="Program" yil={yil} aciklama={`${m(e.kisaAd)} programı. ${aciklama}`}>
+  <SayfaBasi baslik="Program" ustSatir={`${e.sira ? `${e.sira}. ` : ""}Çalıştay · ${yil}`} yil={yil} guncelHref={yol(`/${v.site.aktifYil}/program/`)}>
+    {
+      (tarih || saat || yer) && (
+        <ul class="ozet">
+          {tarih && (
+            <li>
+              <Icon ad="calendar" boyut={16} />
+              {tarih}
+            </li>
+          )}
+          {saat && (
+            <li>
+              <Icon ad="clock" boyut={16} />
+              {saat}
+            </li>
+          )}
+          {gunler.length > 1 && (
+            <li>
+              <Icon ad="calendar-range" boyut={16} />
+              {gunler.length} gün · {etkinlikSayisi} etkinlik
+            </li>
+          )}
+          {yer && (
+            <li>
+              <Icon ad="map-pin" boyut={16} />
+              {yer}
+            </li>
+          )}
+        </ul>
+      )
+    }
+  </SayfaBasi>
+
+  <div class="container program-sayfa">
+    {
+      oturumVar ? (
+        <>
+          <div class="eylemler">
+            {!gecmis && program.oturumlar.some(takvimlik) && (
+              <a class="buton buton--ikincil" href={yol(`/${yil}/program.ics`)}>
+                <Icon ad="calendar-plus" />
+                Takvime ekle
+              </a>
+            )}
+            {pdfKB && (
+              <a class="buton buton--hayalet" href={yol(pdfYolu)}>
+                <Icon ad="file-down" />
+                PDF
+                <span class="soluk-kb">{pdfKB} KB</span>
+              </a>
+            )}
+            <button type="button" class="buton buton--hayalet" data-yazdir hidden>
+              <Icon ad="printer" />
+              Yazdır
+            </button>
+          </div>
+
+          {gunler.length > 1 && (
+            <div class="gun-sekmeler" data-gun-sekmeler hidden>
+              <div class="gun-sekmeler__liste" role="tablist" aria-label="Program günleri">
+                {gunler.map(({ gun, oturumlar }, i) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    class="gun-sekme"
+                    id={`sekme-${gun}`}
+                    aria-controls={`panel-${gun}`}
+                    aria-selected={i === 0 ? "true" : "false"}
+                    tabindex={i === 0 ? 0 : -1}
+                    data-gun-sekme={gun}
+                  >
+                    <span class="gun-sekme__no">{i + 1}. Gün</span>
+                    <span class="gun-sekme__tarih">
+                      {gunAyYaz(oturumlar[0].baslangic)}<span class="gun-sekme__haftagunu">, {haftaGunuYaz(oturumlar[0].baslangic)}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {gunler.map(({ gun, oturumlar }, i) => (
+            <section class="gun" id={`panel-${gun}`} aria-labelledby={`gun-${gun}`} data-gun={gun}>
+              <div class="gun__bas">
+                {gunler.length > 1 && (
+                  <span class="gun__rozet" aria-hidden="true">
+                    <span>Gün</span>
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                )}
+                <div>
+                  <h2 id={`gun-${gun}`} class="gun__baslik">
+                    {gunler.length > 1 && <span class="sr-only">{i + 1}. Gün: </span>}
+                    {gunBasligi(oturumlar[0].baslangic)}
+                  </h2>
+                  {gunAltBasligi(program, gun) && <p class="gun__alt">{gunAltBasligi(program, gun)}</p>}
+                </div>
+              </div>
+              <ol class="program-liste">
+                {oturumlar.map((o) => (
+                  <OturumKarti
+                    oturum={o}
+                    yil={yil}
+                    salonAdi={o.salonId ? (salonlar.get(o.salonId) ?? null) : null}
+                    kisiler={kisiler}
+                    takvimOlayi={oturumTakvimOlayi(v.site, e, program, o)}
+                    takvimGoster={!gecmis}
+                  />
+                ))}
+              </ol>
+            </section>
+          ))}
+          {!yerTutucuMu(v.site.alanAdi) && <p class="baski-not">Güncel program: {tamUrl(v.site, `/${yil}/program/`)}</p>}
+        </>
+      ) : (
+        <BosDurum ikon="clipboard-list" baslik="Program henüz yayımlanmadı">
+          <p>
+            {tarih
+              ? `Çalıştay ${tarih} tarihinde yapılacak. Ayrıntılı program hazırlandığında bu sayfada yayımlanacak.`
+              : "Ayrıntılı program hazırlandığında bu sayfada yayımlanacak."}{" "}
+            Güncellemeler için <a href={yol("/duyurular/")}>duyuruları</a> takip edebilirsiniz.
+          </p>
+          <TakvimeEkle olay={etkinlikTakvimOlayi(v.site, e)} icsHref={yol(`/${yil}/takvim.ics`)} />
+        </BosDurum>
+      )
+    }
+  </div>
+</Temel>
+
+<script>
+  import "../../../scripts/program";
+</script>
+
+<style>
+  .ozet {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    font-weight: 600;
+    font-size: var(--fs-small);
+    color: var(--text);
+  }
+  .ozet li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--r-full);
+    background: rgb(255 255 255 / 0.1);
+    border: 1px solid rgb(255 255 255 / 0.16);
+  }
+
+  .program-sayfa { padding-block: var(--space-10) var(--section-y); }
+  /* Eylemler (takvim, PDF, yazdır) */
+  .eylemler { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1); margin-bottom: var(--space-4); }
+  .eylemler [hidden] { display: none; }
+
+  /* Gün sekmeleri: kaydırırken üstte sabit; telefonda yatay kaydırılabilir */
+  .gun-sekmeler {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 6;
+    margin: 0 calc(-1 * var(--kenar)) var(--space-8);
+    padding: var(--space-2) var(--kenar);
+    background: rgb(255 255 255 / 0.94);
+    border-bottom: 1px solid var(--border);
+  }
+  .gun-sekmeler[hidden] { display: none; }
+  .gun-sekmeler__liste {
+    display: flex;
+    gap: var(--space-2);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .gun-sekmeler__liste::-webkit-scrollbar { display: none; }
+  .gun-sekme {
+    flex: 1 0 auto;
+    display: grid;
+    justify-items: center;
+    min-width: 104px;
+    min-height: 52px;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    line-height: 1.2;
+    cursor: pointer;
+    scroll-snap-align: start;
+    transition: background-color var(--dur-2) var(--ease-standard), border-color var(--dur-2) var(--ease-standard), color var(--dur-2) var(--ease-standard), box-shadow var(--dur-2) var(--ease-standard);
+  }
+  .gun-sekme__no { font-size: var(--fs-caption); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--primary-700); }
+  .gun-sekme__tarih { font-size: var(--fs-small); font-weight: 600; white-space: nowrap; }
+  @media (hover: hover) {
+    .gun-sekme:hover { border-color: var(--primary-300); background: var(--primary-50); }
+  }
+  .gun-sekme[aria-selected="true"] {
+    background: linear-gradient(135deg, var(--primary-600), #0b6f8a);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 10px 22px -12px rgb(1 88 164 / 0.7);
+  }
+  .gun-sekme[aria-selected="true"] .gun-sekme__no { color: #e0f2fe; }
+  .gun-sekme:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  @media (min-width: 768px) {
+    .gun-sekmeler {
+      top: calc(var(--header-h) + var(--space-3));
+      margin-inline: 0;
+      padding: var(--space-2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      background: var(--cam);
+      -webkit-backdrop-filter: saturate(180%) blur(14px);
+      backdrop-filter: saturate(180%) blur(14px);
+      box-shadow: var(--e2);
+    }
+    .gun-sekme { flex: 1 1 0; }
+  }
+  .gun[role="tabpanel"]:focus-visible { outline: 3px solid var(--focus); outline-offset: 6px; border-radius: var(--r-md); }
+  .soluk-kb { font-weight: 500; color: var(--text-muted); }
+
+  .gun { scroll-margin-top: calc(var(--header-h) + 96px); }
+  .gun + .gun { margin-top: var(--space-16); }
+  .gun__bas { display: flex; align-items: center; gap: var(--space-5); margin-bottom: var(--space-6); }
+  .gun__rozet {
+    flex: none;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, var(--primary-600), #0b7a8a);
+    color: #fff;
+    font-family: var(--font-heading);
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1;
+    box-shadow: 0 12px 26px -12px rgb(1 88 164 / 0.7);
+  }
+  .gun__rozet span { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.85; margin-bottom: 2px; }
+  .gun__baslik { margin: 0; font-size: var(--fs-h3); }
+  .gun__alt { margin: var(--space-1) 0 0; color: var(--secondary-700); font-weight: 600; }
+  /* Zaman çizelgesi: ince dikey çizgi (noktalar OturumKarti'da) */
+  .program-liste { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+  .program-liste::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 9px;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--primary-200), var(--secondary-200));
+  }
+  @media (min-width: 768px) {
+    .program-liste::before { left: calc(8.5rem + var(--space-12) / 2 - 1px); }
+  }
+
+  .baski-not { display: none; }
+  /* ── Telefon ─────────────────────────────────────────────────────────── */
+  @media (max-width: 767px) {
+    .ozet { gap: var(--space-2); margin-top: var(--space-4); font-size: var(--fs-caption); }
+    .ozet li { padding: 6px var(--space-3); }
+    .eylemler { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: var(--space-1); margin-bottom: var(--space-3); }
+    .eylemler .buton { padding-inline: var(--space-3); font-size: var(--fs-small); white-space: nowrap; }
+    .soluk-kb { display: none; }
+    .gun-sekmeler { margin-bottom: var(--space-6); }
+    .gun-sekme { flex: 1 0 auto; min-width: 96px; padding-inline: var(--space-3); }
+    .gun-sekme__haftagunu { display: none; }
+    .gun + .gun { margin-top: var(--space-12); }
+    .gun__bas { gap: var(--space-4); margin-bottom: var(--space-5); }
+    .gun__rozet { width: 56px; height: 56px; border-radius: 18px; font-size: 1.375rem; }
+    .gun__baslik { font-size: var(--fs-h4); }
+  }
+  @media (max-width: 359px) {
+    .eylemler { flex-wrap: wrap; justify-content: flex-start; }
+  }
+</style>

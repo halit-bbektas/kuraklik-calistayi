@@ -1,0 +1,82 @@
+---
+/**
+ * Kurul üyesi kartı: fotoğraf/avatar, unvan + ad, kuruldaki rol, kurum, bölüm,
+ * ORCID / YÖK Akademik / Google Scholar linkleri (44 px dokunma alanı, açıklayıcı etiket).
+ * Yer tutucu bilgi ("[KURUM]") gösterilmez. data-* nitelikleri tarayıcıdaki arama/filtre içindir.
+ */
+import Avatar from "./Avatar.astro";
+import KisiLinkleri from "./KisiLinkleri.astro";
+import type { KisiT, KurulT } from "../veri/semalar";
+import { aramaMetni, bilinen, gorunenAd } from "../veri/yardimci";
+
+interface Props {
+  kisi: KisiT;
+  yil: number;
+  rol: KurulT["uyeler"][number]["rol"];
+  kurulId: string; // aynı kişi iki kurulda olabilir → id benzersiz kalsın: "bilim-yilmaz-ayse"
+}
+const { kisi, yil, rol, kurulId } = Astro.props;
+const ad = gorunenAd(kisi);
+const kurum = bilinen(kisi.kurum);
+const bolum = bilinen(kisi.bolum) ?? bilinen(kisi.birim);
+const ROL: Partial<Record<typeof rol, string>> = {
+  baskan: "Kurul Başkanı",
+  "baskan-yardimcisi": "Başkan Yardımcısı",
+  sekreter: "Sekreter",
+};
+---
+
+<li
+  class="kisi-kart"
+  id={`${kurulId}-${kisi.id}`}
+  data-kisi
+  data-ara={aramaMetni([kisi.ad, kisi.soyad, kurum ?? ""].join(" "))}
+  data-kurum={kurum ?? ""}
+  data-bolum={bolum ?? ""}
+>
+  <Avatar kisi={kisi} yil={yil} boyut={64} />
+  <div class="kisi-kart__govde">
+    {ROL[rol] && <p class="kisi-kart__rol">{ROL[rol]}</p>}
+    <h3 class="kisi-kart__ad">{ad}</h3>
+    {kurum && <p class="kisi-kart__kurum">{kurum}</p>}
+    {bolum && <p class="kisi-kart__bolum">{bolum}</p>}
+    <KisiLinkleri kisi={kisi} />
+  </div>
+</li>
+
+<style>
+  .kisi-kart {
+    display: flex;
+    gap: var(--space-4);
+    align-items: flex-start;
+    padding: var(--space-5);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--e1);
+    scroll-margin-top: calc(var(--header-h) + 24px);
+    transition: transform var(--dur-3) var(--ease-standard), box-shadow var(--dur-3) var(--ease-standard), border-color var(--dur-2) var(--ease-standard);
+  }
+  @media (hover: hover) {
+    .kisi-kart:hover { transform: translateY(-2px); box-shadow: var(--e2); border-color: var(--primary-200); }
+  }
+  .kisi-kart :global(.avatar) { flex: none; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--primary-100); }
+  @media (max-width: 479px) {
+    .kisi-kart { padding: var(--space-4); gap: var(--space-3); }
+  }
+  .kisi-kart[hidden] { display: none; }
+  .kisi-kart__govde { display: grid; gap: var(--space-1); min-width: 0; }
+  .kisi-kart__rol {
+    justify-self: start;
+    margin: 0;
+    padding: 2px var(--space-3);
+    border-radius: var(--r-full);
+    background: var(--secondary-50);
+    color: var(--secondary-700);
+    font-size: var(--fs-caption);
+    font-weight: 600;
+  }
+  .kisi-kart__ad { margin: 0; font-size: 1.0625rem; line-height: 1.35; overflow-wrap: anywhere; }
+  .kisi-kart__kurum { margin: 0; font-size: var(--fs-small); color: var(--text-2); }
+  .kisi-kart__bolum { margin: 0; font-size: var(--fs-small); color: var(--text-muted); }
+</style>

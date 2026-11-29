@@ -1,0 +1,252 @@
+---
+/**
+ * /<yıl>/basvuru/ — başvuru bilgi sayfası
+ * Durum → rol kartları (form linki) → bildiri; yanda çalıştay bilgileri ve iletişim
+ * Form yeni sekmede açılır (link hedefi).
+ * Statik sitenin sınırı: başvuru sayısı okunamaz → "kontenjan doldu" etkinlik.json'daki bayraktan gelir.
+ */
+import type { GetStaticPaths } from "astro";
+import Temel from "../../../layouts/Temel.astro";
+import SayfaBasi from "../../../components/SayfaBasi.astro";
+import DurumRozeti from "../../../components/DurumRozeti.astro";
+import OnemliTarihler from "../../../components/OnemliTarihler.astro";
+import RolKarti from "../../../components/RolKarti.astro";
+import Bilinmiyor from "../../../components/Bilinmiyor.astro";
+import Icon from "../../../components/Icon.astro";
+import { veriyiAl } from "../../../veri/yukle";
+import { yol } from "../../../veri/gezinme";
+import { bilinen, m, tarihYaz, yerTutucuMu } from "../../../veri/yardimci";
+import { tarihAraligi, yerMetni } from "../../../veri/etkinlik-bilgi";
+
+export const getStaticPaths = (() =>
+  Object.keys(veriyiAl().yillar).map((yil) => ({ params: { yil } }))) satisfies GetStaticPaths;
+
+const v = veriyiAl();
+const yil = Number(Astro.params.yil);
+const e = v.yillar[yil].etkinlik;
+const b = e.basvuru;
+const aktif = yil === v.site.aktifYil;
+const formUrl = b.formUrl && !yerTutucuMu(b.formUrl) ? b.formUrl : null;
+const eposta = yerTutucuMu(v.site.iletisim.eposta) ? null : v.site.iletisim.eposta;
+// Yan kutu: çalıştayın tarihi, yeri ve (biliniyorsa) katılım belgesi
+const bilgiler: { ikon: string; terim: string; deger: string }[] = [
+  { ikon: "calendar", terim: "Tarih", deger: tarihAraligi(e) },
+  { ikon: "map-pin", terim: "Yer", deger: yerMetni(e) ?? bilinen(e.mekan.adres) },
+  { ikon: "award", terim: "Katılım belgesi", deger: bilinen(b.belge) },
+].filter(
+  (x): x is { ikon: string; terim: string; deger: string } => Boolean(x.deger),
+);
+const ONCE = "yakinda";
+const KAPALI = "basvuruKapandi etkinlikGunu arsiv";
+---
+
+<Temel baslik="Başvuru" yil={yil} sabitCtaYok aciklama={`${m(e.kisaAd)}: katılım koşulları, önemli tarihler ve başvuru formu.`}>
+  <SayfaBasi
+    baslik="Başvuru"
+    ustSatir={`${e.sira ? `${e.sira}. ` : ""}Çalıştay · ${yil}`}
+    aciklama="Katılım formunu doldurarak çalıştaya başvurabilirsiniz."
+    yil={yil}
+    guncelHref={yol(`/${v.site.aktifYil}/basvuru/`)}
+  >
+    {aktif && <div class="durum"><DurumRozeti etkinlik={e} /></div>}
+  </SayfaBasi>
+
+  <div class="container basvuru">
+    <div class="basvuru__izgara">
+      <div class="basvuru__ana">
+        <!-- Durum mesajları (aktif yıl: aşamaya göre; geçmiş yıl: sabit) -->
+        {
+          aktif ? (
+            <>
+              <p class="mesaj" data-goster={ONCE}>
+                <Icon ad="info" boyut={20} />
+                {b.acilis ? `Başvurular ${tarihYaz(b.acilis)} tarihinde açılacak.` : "Başvuru tarihleri yakında açıklanacak."} Önemli
+                tarihleri takviminize ekleyebilir, duyuruları takip edebilirsiniz.
+              </p>
+              <p class="mesaj mesaj--uyari" data-goster="kontenjanDoldu">
+                <Icon ad="triangle-alert" boyut={20} />
+                Kontenjan doldu. {formUrl ? "Yedek listeye başvurabilirsiniz; yer açılırsa sırayla bilgilendirilirsiniz." : ""}
+              </p>
+              <p class="mesaj mesaj--kapali" data-goster={KAPALI}>
+                <Icon ad="lock" boyut={20} />
+                Başvurular kapanmıştır.
+              </p>
+            </>
+          ) : (
+            <p class="mesaj mesaj--kapali">
+              <Icon ad="lock" boyut={20} />
+              Bu çalıştayın başvuru dönemi sona ermiştir.
+            </p>
+          )
+        }
+
+        <section aria-labelledby="kimler" class="blok">
+          <h2 id="kimler">Kimler katılabilir?</h2>
+          {
+            b.roller.length ? (
+              <ul class="roller">
+                {b.roller.map((r) => (
+                  <RolKarti rol={r} formUrl={formUrl} aktif={aktif} />
+                ))}
+              </ul>
+            ) : (
+              <p class="soluk">Katılımcı grupları ve koşullar yakında açıklanacak.</p>
+            )
+          }
+          {
+            aktif && formUrl && b.roller.length !== 1 && (
+              <p class="genel-form" data-goster="basvuruAcik sonGunler kontenjanDoldu">
+                <a class="buton buton--ikincil" href={formUrl} target="_blank" rel="noopener noreferrer">
+                  <span data-goster="basvuruAcik sonGunler">Başvuru formunu aç</span>
+                  <span data-goster="kontenjanDoldu">Yedek liste formunu aç</span>
+                  <Icon ad="external-link" />
+                  <span class="sr-only">(yeni sekmede açılır)</span>
+                </a>
+              </p>
+            )
+          }
+          {
+            aktif && formUrl && b.gomulu && (
+              <div class="gomulu" data-goster="basvuruAcik sonGunler">
+                <iframe src={formUrl} title="Başvuru formu" loading="lazy" />
+              </div>
+            )
+          }
+        </section>
+
+        {
+          b.bildiri.var && (
+            <section aria-labelledby="bildiri" class="blok">
+              <h2 id="bildiri">Bildiri / özet gönderimi</h2>
+              {bilinen(b.bildiri.aciklama) && <p>{bilinen(b.bildiri.aciklama)}</p>}
+              <p>
+                <strong>Son gönderim tarihi:</strong> {b.bildiri.sonTarih ? tarihYaz(b.bildiri.sonTarih) : <Bilinmiyor />}
+              </p>
+              {b.bildiri.gonderimUrl && !yerTutucuMu(b.bildiri.gonderimUrl) && (
+                <a class="buton buton--ikincil" href={b.bildiri.gonderimUrl} target="_blank" rel="noopener noreferrer">
+                  Özet gönder <Icon ad="external-link" />
+                  <span class="sr-only">(yeni sekmede açılır)</span>
+                </a>
+              )}
+            </section>
+          )
+        }
+
+
+      </div>
+
+      <aside class="basvuru__yan" aria-label="Çalıştay bilgileri">
+        <div class="yan-kart">
+          {
+            bilgiler.length > 0 && (
+              <dl class="ozet">
+                {bilgiler.map((x) => (
+                  <div>
+                    <dt>
+                      <Icon ad={x.ikon} boyut={16} />
+                      {x.terim}
+                    </dt>
+                    <dd>{x.deger}</dd>
+                  </div>
+                ))}
+                {eposta && (
+                  <div>
+                    <dt>
+                      <Icon ad="mail" boyut={16} />
+                      İletişim
+                    </dt>
+                    <dd>
+                      <a href={`mailto:${eposta}`}>{eposta}</a>
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            )
+          }
+          <a class="buton buton--ikincil yan-link" href={yol(`/${yil}/program/`)}>
+            Programı gör <Icon ad="arrow-right" />
+          </a>
+        </div>
+        {e.onemliTarihler.length > 1 && <OnemliTarihler tarihler={e.onemliTarihler} />}
+        <p class="sss-link">
+          Sorunuz mu var? <a href={yol("/sss/")}>Sık sorulan sorulara</a> bakın.
+        </p>
+      </aside>
+    </div>
+  </div>
+</Temel>
+
+<style>
+  .durum { margin-top: var(--space-5); }
+  .basvuru { padding-block: var(--space-10) var(--section-y); }
+  .basvuru__izgara { display: grid; gap: var(--space-10); }
+  @media (min-width: 1024px) {
+    .basvuru__izgara { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: var(--space-12); align-items: start; }
+    .basvuru__yan { position: sticky; top: calc(var(--header-h) + var(--space-6)); }
+  }
+  .mesaj {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    margin: 0 0 var(--space-8);
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--r-md);
+    background: var(--primary-50);
+    color: var(--primary-800);
+  }
+  .mesaj :global(.ikon) { margin-top: 2px; }
+  .mesaj--uyari { background: var(--warning-50); color: var(--warning-700); }
+  .mesaj--kapali { background: var(--neutral-100); color: var(--neutral-700); }
+  .blok + .blok { margin-top: var(--space-12); }
+  .blok h2 { font-size: var(--fs-h3); }
+  .roller {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+  }
+  @media (min-width: 640px) {
+    .roller { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .genel-form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-6); }
+  .soluk { color: var(--text-muted); font-size: var(--fs-small); }
+  .gomulu { margin-top: var(--space-6); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; }
+  .gomulu iframe { display: block; width: 100%; height: 900px; border: 0; }
+  .kvkk p { max-width: var(--measure); color: var(--text-2); }
+
+  /* Tek rol varsa kart tam genişlikte; düğme geniş ekranda içeriğine göre */
+  .roller > :global(:only-child) { grid-column: 1 / -1; }
+  @media (min-width: 768px) {
+    .roller > :global(:only-child .rol-karti__cta) { width: auto; align-self: flex-start; padding-inline: var(--space-8); }
+  }
+  .yan-kart {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    gap: var(--space-5);
+    padding: var(--space-6);
+    padding-top: calc(var(--space-6) + 4px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    box-shadow: var(--e2);
+  }
+  .yan-kart::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: linear-gradient(90deg, var(--primary-600), var(--secondary-500)); }
+  .ozet { display: grid; gap: var(--space-4); margin: 0; }
+  .ozet > div + div { padding-top: var(--space-4); border-top: 1px solid var(--border); }
+  .ozet dt {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--fs-caption);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .ozet dt :global(.ikon) { color: var(--primary-600); }
+  .ozet dd { margin: var(--space-1) 0 0; font-weight: 600; overflow-wrap: anywhere; }
+  .sss-link { margin-top: var(--space-6); font-size: var(--fs-small); color: var(--text-2); }
+  .yan-link { width: 100%; }
+</style>

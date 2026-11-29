@@ -1,0 +1,47 @@
+---
+/** Bulunamayan sayfa (Apache: ErrorDocument 404 → /404.html) */
+import Temel from "../layouts/Temel.astro";
+import Icon from "../components/Icon.astro";
+import { aktifYil } from "../veri/yukle";
+import { yol } from "../veri/gezinme";
+
+const { yil } = aktifYil();
+const linkler = [
+  { etiket: "Ana sayfa", href: yol("/") },
+  { etiket: "Program", href: yol(`/${yil}/program/`) },
+  { etiket: "Başvuru", href: yol(`/${yil}/basvuru/`) },
+  { etiket: "İletişim", href: yol("/iletisim/") },
+];
+---
+
+<Temel baslik="Sayfa bulunamadı" aciklama="Aradığınız sayfa bulunamadı." noindex>
+  <div class="container-dar bulunamadi">
+    <p class="kod">404</p>
+    <h1>Aradığınız sayfa bulunamadı</h1>
+    <p>Adres değişmiş ya da sayfa kaldırılmış olabilir. Aşağıdaki bağlantılardan devam edebilirsiniz.</p>
+    <ul>
+      {
+        linkler.map((l) => (
+          <li>
+            <a href={l.href}>
+              {l.etiket} <Icon ad="arrow-right" boyut={16} />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Temel>
+
+<style>
+  .bulunamadi { padding-block: var(--space-24); }
+  .kod {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-heading);
+    font-size: var(--fs-h2);
+    font-weight: 700;
+    color: var(--primary-600);
+  }
+  ul { list-style: none; padding: 0; margin: var(--space-8) 0 0; display: grid; gap: var(--space-2); }
+  li a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); font-weight: 600; }
+</style>

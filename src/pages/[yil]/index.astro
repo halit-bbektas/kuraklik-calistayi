@@ -1,0 +1,33 @@
+---
+/**
+ * /<yıl>/ — yönlendirme: aktif yıl → ana sayfa, geçmiş yıl → /<yıl>/hakkinda/.
+ * Apache'de .htaccess'teki RedirectMatch gerçek 301 verir (scripts/sunucu-dosyalari.ts);
+ * bu sayfa, sunucu kuralı yoksa çalışan Türkçe ve beklemesiz yedek yönlendirmedir.
+ */
+import type { GetStaticPaths } from "astro";
+import { veriyiAl } from "../../veri/yukle";
+import { yol } from "../../veri/gezinme";
+import { tamUrl } from "../../veri/seo";
+
+export const getStaticPaths = (() =>
+  Object.keys(veriyiAl().yillar).map((yil) => ({ params: { yil } }))) satisfies GetStaticPaths;
+
+const v = veriyiAl();
+const yil = Number(Astro.params.yil);
+const hedef = yil === v.site.aktifYil ? "/" : `/${yil}/hakkinda/`;
+---
+
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{yil} Çalıştayı — yönlendiriliyor</title>
+    <meta http-equiv="refresh" content={`0;url=${yol(hedef)}`} />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={tamUrl(v.site, hedef)} />
+  </head>
+  <body>
+    <p><a href={yol(hedef)}>{yil} çalıştayının sayfasına gidin</a></p>
+  </body>
+</html>

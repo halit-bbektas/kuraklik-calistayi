@@ -1,0 +1,114 @@
+---
+/**
+ * Alt sayfa başlığı: içerik yolu (breadcrumb), üst satır, H1, açıklama, ek alan (slot).
+ * Geçmiş bir yılın sayfasıysa "güncel çalıştaya git" uyarısı gösterir (çok yıllı yapı).
+ */
+import Icon from "./Icon.astro";
+import { veriyiAl } from "../veri/yukle";
+import { yol } from "../veri/gezinme";
+
+interface Props {
+  baslik: string;
+  ustSatir?: string;
+  aciklama?: string;
+  yil?: number; // sayfa bir yıla aitse
+  guncelHref?: string; // geçmiş yıldaysa güncel sayfanın adresi
+}
+const { baslik, ustSatir, aciklama, yil, guncelHref } = Astro.props;
+const { site } = veriyiAl();
+const gecmisYil = yil !== undefined && yil < site.aktifYil;
+---
+
+<header class="sayfa-basi">
+  <div class="container">
+    <nav aria-label="İçerik yolu" class="iz">
+      <ol>
+        <li><a href={yol("/")}>Ana sayfa</a></li>
+        {yil !== undefined && <li>{yil} Çalıştayı</li>}
+        <li aria-current="page">{baslik}</li>
+      </ol>
+    </nav>
+    {
+      gecmisYil && (
+        <p class="gecmis-uyari">
+          <Icon ad="history" boyut={20} />
+          <span>
+            Bu sayfa {yil} çalıştayına aittir.{" "}
+            {guncelHref && <a href={guncelHref}>{site.aktifYil} çalıştayının sayfasına git</a>}
+          </span>
+        </p>
+      )
+    }
+    {ustSatir && <p class="sayfa-basi__ust">{ustSatir}</p>}
+    <h1>{baslik}</h1>
+    {aciklama && <p class="sayfa-basi__aciklama">{aciklama}</p>}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .sayfa-basi {
+    --text: var(--su-metin);
+    --text-2: var(--su-metin-2);
+    --text-muted: var(--su-metin-soluk);
+    --link: #ffffff;
+    --link-hover: var(--su-vurgu-1);
+    --border: rgb(255 255 255 / 0.18);
+    --focus: var(--focus-on-dark);
+    color: var(--su-metin-2);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: var(--space-8) var(--space-12);
+    background: var(--su-zemin);
+  }
+  .sayfa-basi::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1.2px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(180deg, #000 0%, transparent 90%);
+  }
+  .sayfa-basi :global(.rozet) { --text: var(--neutral-900); }
+  .sayfa-basi :global(.ozet .ikon) { color: var(--su-vurgu-1); }
+  @media (max-width: 639px) {
+    .sayfa-basi { padding-block: var(--space-6) var(--space-8); }
+    .iz ol { margin-bottom: var(--space-4); }
+  }
+  .iz ol {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-6);
+    padding: 0;
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+  }
+  .iz li + li::before { content: "›"; margin-right: var(--space-2); color: var(--su-metin-soluk); }
+  .iz a { color: var(--text-2); }
+  .gecmis-uyari {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    max-width: var(--measure);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--r-md);
+    background: var(--warning-50);
+    color: var(--warning-700);
+    font-size: var(--fs-small);
+  }
+  .gecmis-uyari a { color: inherit; font-weight: 600; }
+  .sayfa-basi__ust {
+    margin: 0 0 var(--space-2);
+    font-size: var(--fs-h6);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--su-vurgu-1);
+  }
+  h1 { margin: 0; color: #fff; }
+  .sayfa-basi__aciklama { margin: var(--space-3) 0 0; max-width: var(--measure); color: var(--text-2); }
+</style>

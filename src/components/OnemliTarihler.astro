@@ -1,0 +1,99 @@
+---
+/**
+ * Önemli tarihler çizelgesi: geçmiş adımlar sade, sıradaki adım vurgulu.
+ * Durum tarayıcı saatiyle işaretlenir (src/scripts/onemli-tarihler.ts); tarih yoksa "yakında".
+ */
+import Bilinmiyor from "./Bilinmiyor.astro";
+import type { EtkinlikT } from "../veri/semalar";
+import { m, saatYaz, tarihYaz } from "../veri/yardimci";
+import { basZaman } from "../veri/zaman";
+
+interface Props {
+  tarihler: EtkinlikT["onemliTarihler"];
+  baslikDuzeyi?: 2 | 3;
+}
+const { tarihler, baslikDuzeyi = 2 } = Astro.props;
+const sirali = [...tarihler].sort((a, b) => (a.tarih && b.tarih ? Date.parse(basZaman(a.tarih)) - Date.parse(basZaman(b.tarih)) : a.tarih ? -1 : b.tarih ? 1 : 0));
+const Baslik = `h${baslikDuzeyi}` as "h2" | "h3";
+---
+
+{
+  sirali.length > 0 && (
+    <section class="tarihler" aria-labelledby="onemli-tarihler">
+      <Baslik id="onemli-tarihler" class="tarihler__baslik">
+        Önemli tarihler
+      </Baslik>
+      <ol class="tarihler__liste" data-onemli-tarihler>
+        {sirali.map((t) => (
+          <li class="tarih" data-tarih={t.tarih ?? ""}>
+            <span class="tarih__nokta" aria-hidden="true" />
+            <span class="tarih__ad">{m(t.baslik)}</span>
+            <span class="tarih__zaman">
+              {t.tarih ? (
+                <time datetime={t.tarih}>
+                  {tarihYaz(t.tarih)}
+                  {t.tarih.includes("T") && !t.tarih.includes("T00:00") && <>, {saatYaz(t.tarih)}</>}
+                </time>
+              ) : (
+                <Bilinmiyor onEk="Tarih" />
+              )}
+            </span>
+            <span class="tarih__durum" data-tarih-durum hidden />
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+<script>
+  import "../scripts/onemli-tarihler";
+</script>
+
+<style>
+  .tarihler__baslik { font-size: var(--fs-h3); margin-bottom: var(--space-5); }
+  .tarihler__liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .tarih {
+    position: relative;
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    column-gap: var(--space-3);
+    padding-bottom: var(--space-5);
+  }
+  .tarih::before {
+    /* dikey çizgi */
+    content: "";
+    position: absolute;
+    left: 11px;
+    top: 18px;
+    bottom: 0;
+    width: 2px;
+    background: var(--border);
+  }
+  .tarih:last-child::before { display: none; }
+  .tarih__nokta {
+    grid-row: span 3;
+    width: 14px;
+    height: 14px;
+    margin: 4px 0 0 5px;
+    border-radius: var(--r-full);
+    background: var(--surface);
+    border: 2px solid var(--neutral-400);
+    position: relative;
+    z-index: 1;
+  }
+  .tarih__ad { font-weight: 600; }
+  .tarih__zaman { font-size: var(--fs-small); color: var(--text-2); }
+  .tarih__durum {
+    justify-self: start;
+    margin-top: var(--space-1);
+    padding: 2px var(--space-2);
+    border-radius: var(--r-xs);
+    font-size: var(--fs-caption);
+    font-weight: 700;
+  }
+  .tarih[data-durum="gecti"] .tarih__nokta { background: var(--neutral-400); }
+  .tarih[data-durum="gecti"] .tarih__ad { color: var(--text-2); font-weight: 500; }
+  .tarih[data-durum="siradaki"] .tarih__nokta { border-color: var(--primary-600); background: var(--primary-600); box-shadow: 0 0 0 4px var(--primary-100); }
+  .tarih[data-durum="siradaki"] .tarih__durum { background: var(--primary-50); color: var(--primary-700); }
+</style>

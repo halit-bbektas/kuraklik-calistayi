@@ -1,0 +1,57 @@
+/* ==========================================================================
+   BASKI (yazdırma ve PDF)
+   Header, footer, menü, filtre ve düğmeler gizlenir; içerik siyah-beyaz ve okunaklı basılır.
+   ========================================================================== */
+@media print {
+  @page { margin: 14mm 14mm 16mm; }
+
+  html { scroll-padding-top: 0; }
+  body { background: #fff; color: #000; font-size: 10.5pt; line-height: 1.45; }
+
+  .ust, .alt, .ust-bant, .icerige-atla, .iz, .gecmis-uyari, .sabit-cta,
+  .eylemler, [data-gun-sekmeler], .oturum__takvim, [data-yazdir], .menu-dugme,
+  .oturum__nokta, .oturum__ikon, .program-liste::before {
+    display: none !important;
+  }
+  .gun[hidden] { display: block !important; } /* sekmeler baskıda yok: bütün günler */
+
+  .sayfa-basi {
+    --text: #000 !important; --text-2: #000 !important; --text-muted: #333 !important; --link: #000 !important;
+    color: #000 !important; background: none !important; border: 0 !important; padding: 0 0 6mm !important;
+  }
+  .sayfa-basi::before { display: none !important; }
+  .sayfa-basi h1, .sayfa-basi__ust { color: #000 !important; }
+  .sayfa-basi .ozet li { background: none !important; border: 0 !important; padding: 0 !important; color: #000 !important; }
+  .sayfa-basi .ikon { color: #000 !important; }
+  .gun__rozet { display: none !important; }
+  h1 { font-size: 20pt; }
+  h2 { font-size: 13pt; }
+  .container, .container-dar, .container-genis { width: 100% !important; }
+
+  a { color: #000 !important; text-decoration: none !important; }
+  .oturum {
+    break-inside: avoid;
+    grid-template-columns: 30mm minmax(0, 1fr) !important; /* A4 dar: yine de saat | içerik */
+    column-gap: 4mm !important;
+    padding: 0 !important;
+  }
+  .oturum__kart {
+    gap: 1mm !important;
+    box-shadow: none !important;
+    border: 0.5pt solid #999 !important;
+    border-radius: 0 !important;
+    padding: 2.2mm 4mm !important;
+    background: #fff !important;
+    transform: none !important;
+  }
+  .oturum__saat { justify-self: start !important; margin: 2.2mm 0 0 !important; padding: 0 !important; background: none !important; white-space: normal !important; font-size: 9.5pt !important; }
+  .oturum__bilgiler, .oturum__aciklama, .oturum__ek, .oturum__konusmacilar, .oturum__detay { padding-left: 0 !important; }
+  .oturum__detay > p { display: block !important; }
+  .oturum__baslik { font-size: 11pt !important; }
+  .program-liste { gap: 1.8mm !important; }
+  .gun__baslik { margin-bottom: 3mm !important; }
+  .oturum--ara .oturum__kart { border-style: dashed !important; }
+  .oturum__saat, .oturum__bilgiler { color: #000 !important; }
+  .program-sayfa { padding: 0 !important; }
+  .baski-not { display: block !important; margin-top: 6mm; font-size: 9pt; color: #333; }
+}

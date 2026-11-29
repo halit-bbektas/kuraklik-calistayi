@@ -1,0 +1,260 @@
+---
+/**
+ * Sabit header
+ * - Yalnızca KAEÜ logosu + "Çalıştay <yıl>" (4 logonun kalabalığı yok; tam şerit footer'da)
+ * - En fazla 6 menü öğesi; "Başvur" yalnızca başvuru açıkken görünür
+ * - Mobil: tam ekran menü; Esc ve link tıklamasıyla kapanır, odak düğmeye döner
+ */
+import Icon from "./Icon.astro";
+import { aktifYil, veriyiAl } from "../veri/yukle";
+import { aktifMi, anaMenu, yol } from "../veri/gezinme";
+import { m } from "../veri/yardimci";
+import { s, type Dil } from "../i18n/sozluk";
+
+interface Props {
+  dil?: Dil;
+  ceviriHref?: string; // bu sayfanın diğer dildeki karşılığı (varsa dil seçici görünür)
+}
+const { dil = "tr", ceviriHref } = Astro.props;
+const t = s(dil);
+const { site, logolar } = veriyiAl();
+const { yil } = aktifYil();
+const kaeu = logolar.find((l) => l.id === "kaeu");
+const menu = anaMenu(yil, dil);
+const digerDil: Dil = dil === "tr" ? "en" : "tr";
+const dilSecici = site.diller.includes(digerDil) && ceviriHref;
+const gecerli = Astro.url.pathname;
+const basvuruHref = yol(`/${yil}/basvuru/`);
+---
+
+<header class="ust" data-ust>
+  <div class="container-genis ust__ic">
+    <a class="marka" href={yol(dil === "en" ? "/en/" : "/")}>
+      {kaeu && <img class="marka__logo" src={yol(kaeu.dosya)} width="40" height="40" alt="" />}
+      <span class="marka__metin">
+        <span class="marka__ad">{dil === "en" ? "Workshop" : "Çalıştay"} {yil}</span>
+        <span class="marka__alt">{m(site.kurum.ad, dil)}</span>
+      </span>
+      <span class="sr-only">— {t.anaSayfa}</span>
+    </a>
+
+    <nav class="menu" id="ana-menu" aria-label={t.anaMenu} data-menu>
+      <ul class="menu__liste">
+        {
+          menu.map((o) => (
+            <li>
+              <a class="menu__link" href={o.href} aria-current={aktifMi(o.href, gecerli) ? "page" : undefined}>
+                {o.etiket}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="buton buton--birincil menu__cta" href={basvuruHref} data-goster="basvuruAcik sonGunler">
+        {t.basvur} <Icon ad="arrow-right" />
+      </a>
+    </nav>
+
+    {
+      dilSecici && (
+        <a class="dil-secici" href={ceviriHref} hreflang={digerDil} lang={digerDil}>
+          <Icon ad="globe" boyut={20} />
+          <span>{t.dilDegistir}</span>
+        </a>
+      )
+    }
+
+    <a class="buton buton--birincil ust__cta" href={basvuruHref} data-goster="basvuruAcik sonGunler">
+      {t.basvur} <Icon ad="arrow-right" />
+    </a>
+
+    <button class="menu-dugme" type="button" aria-expanded="false" aria-controls="ana-menu" data-menu-dugme data-ac-metin={t.menuAc} data-kapat-metin={t.menuKapat}>
+      <Icon ad="menu" boyut={24} class="menu-dugme__ac" />
+      <Icon ad="x" boyut={24} class="menu-dugme__kapat" />
+      <span class="sr-only" data-menu-etiket>{t.menuAc}</span>
+    </button>
+  </div>
+</header>
+
+<script>
+  import "../scripts/menu";
+</script>
+
+<style>
+  .ust {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid transparent;
+    transition:
+      box-shadow var(--dur-2) var(--ease-standard),
+      border-color var(--dur-2) var(--ease-standard);
+  }
+  /* Cam efekti bir sözde öğede: header'ın kendisine backdrop-filter verilirse
+     içindeki position:fixed mobil menü header'a göre konumlanır ve bozulur. */
+  .ust::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--cam);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    backdrop-filter: saturate(180%) blur(14px);
+  }
+  :global(html.menu-acik) .ust::before { background: var(--surface); }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .ust::before { background: var(--surface); }
+  }
+  @media (max-width: 767px) {
+    .ust::before { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  .ust[data-kaydirildi] {
+    box-shadow: var(--e2);
+    border-bottom-color: rgb(20 28 39 / 0.06);
+  }
+  .ust__ic {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: var(--header-h);
+  }
+
+  /* Marka */
+  .marka {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--tap);
+    margin-right: auto;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .marka:hover { color: var(--text); }
+  .marka { min-width: 0; } /* dar ekranda metin kısalsın, düğmeler küçülmesin */
+  .marka__metin { min-width: 0; }
+  .marka__ad, .marka__alt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .marka__logo { width: 40px; height: 40px; flex: none; }
+  .marka__metin { display: grid; gap: 2px; line-height: 1.15; }
+  .marka__ad { font-family: var(--font-heading); font-weight: 700; font-size: 1.0625rem; letter-spacing: -0.015em; }
+  /* Üniversite adı: önceki 13 px'ten büyük; dar ekranda sığacak kadar küçülür */
+  .marka__alt {
+    font-size: clamp(0.8125rem, 0.72rem + 0.45vw, 1rem);
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    color: var(--text-2);
+  }
+  @media (min-width: 1024px) {
+    .marka__logo { width: 48px; height: 48px; }
+    .marka__ad { font-size: 1.125rem; }
+  }
+
+  /* Menü düğmesi (mobil) */
+  .menu-dugme {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    margin-right: calc(-1 * var(--space-2));
+    border: 0;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .menu-dugme:hover { background: var(--neutral-100); } /* dokunmatikte "takılı hover" olmasın */
+  }
+  .menu-dugme :global(.menu-dugme__kapat) { display: none; }
+  .menu-dugme[aria-expanded="true"] :global(.menu-dugme__ac) { display: none; }
+  .menu-dugme[aria-expanded="true"] :global(.menu-dugme__kapat) { display: inline-block; }
+
+  .ust__cta { display: none; }
+  .dil-secici {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap);
+    padding: 0 var(--space-3);
+    border-radius: var(--r-sm);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--text-2);
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .dil-secici:hover { background: var(--neutral-100); color: var(--text); }
+  }
+  @media (max-width: 479px) {
+    .dil-secici span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  }
+
+  /* Mobil menü paneli */
+  .menu {
+    display: none;
+    position: fixed;
+    inset: var(--menu-ust, var(--header-h)) 0 0 0; /* --menu-ust: menu.ts açılışta header'ın alt kenarını yazar */
+    padding: var(--space-4) var(--gutter) var(--space-8);
+    overflow-y: auto;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+  :global(html.menu-acik) .menu { display: flex; flex-direction: column; gap: var(--space-6); }
+  :global(html.menu-acik) { overflow: hidden; }
+  .menu__liste { list-style: none; margin: 0; padding: 0; }
+  .menu__link {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .menu__link[aria-current="page"] { color: var(--primary-600); }
+  .menu__cta { width: 100%; }
+
+  /* Masaüstü */
+  @media (min-width: 1024px) {
+    .menu-dugme { display: none; }
+    .menu,
+    :global(html.menu-acik) .menu {
+      display: block;
+      position: static;
+      padding: 0;
+      overflow: visible;
+      border: 0;
+      background: none;
+    }
+    .menu__liste { display: flex; gap: var(--space-1); }
+    .menu__link {
+      position: relative;
+      min-height: var(--tap);
+      padding: 0 var(--space-3);
+      border: 0;
+      border-radius: var(--r-sm);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--text-2);
+    }
+    .menu__link { border-radius: var(--r-full); }
+    .menu__link:hover { color: var(--text); background: rgb(20 28 39 / 0.05); }
+    .menu__link[aria-current="page"] { color: var(--primary-700); font-weight: 600; }
+    .menu__link[aria-current="page"]::after {
+      content: "";
+      position: absolute;
+      left: var(--space-3);
+      right: var(--space-3);
+      bottom: 6px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--primary-600);
+    }
+    .menu__cta { display: none !important; }
+    .ust__cta { display: inline-flex; margin-left: var(--space-2); } /* aşama kapalıysa global kural gizler */
+  }
+</style>

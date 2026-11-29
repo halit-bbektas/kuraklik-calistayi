@@ -1,0 +1,151 @@
+{
+  "title": "kisiler.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "unvan": {
+        "default": "",
+        "type": "string"
+      },
+      "ad": {
+        "type": "string",
+        "minLength": 1
+      },
+      "soyad": {
+        "type": "string",
+        "minLength": 1
+      },
+      "kurum": {
+        "type": "object",
+        "properties": {
+          "tr": {
+            "type": "string",
+            "minLength": 1
+          },
+          "en": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "tr"
+        ],
+        "additionalProperties": false
+      },
+      "birim": {
+        "type": "object",
+        "properties": {
+          "tr": {
+            "type": "string",
+            "minLength": 1
+          },
+          "en": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "tr"
+        ],
+        "additionalProperties": false
+      },
+      "bolum": {
+        "type": "object",
+        "properties": {
+          "tr": {
+            "type": "string",
+            "minLength": 1
+          },
+          "en": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "tr"
+        ],
+        "additionalProperties": false
+      },
+      "foto": {
+        "default": null,
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "orcid": {
+        "default": null,
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "yokAkademik": {
+        "default": null,
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uri"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "scholar": {
+        "default": null,
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uri"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "biyografi": {
+        "type": "object",
+        "properties": {
+          "tr": {
+            "type": "string",
+            "minLength": 1
+          },
+          "en": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "tr"
+        ],
+        "additionalProperties": false
+      },
+      "davetli": {
+        "default": false,
+        "type": "boolean"
+      },
+      "_not": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "ad",
+      "soyad",
+      "kurum"
+    ],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,68 @@
+---
+/**
+ * Kişi avatarı.
+ * - Fotoğraf varsa (src/assets/kisiler/<yıl>/<foto>): derlemede AVIF + WebP, 1x/2x, yuvarlak kırpılmış
+ * - Yoksa: kurala göre baş harfler (ilk ad + son soyad, en fazla 2 harf), id'den sabit renk
+ * Ad her zaman yanında yazıldığı için görsel dekoratiftir (alt="").
+ */
+import { Picture } from "astro:assets";
+import type { KisiT } from "../veri/semalar";
+import { avatarHarf, avatarRenkSinifi } from "../veri/yardimci";
+import { kisiFotosu } from "../veri/gorseller";
+
+interface Props {
+  kisi: KisiT;
+  yil?: number;
+  boyut?: 32 | 40 | 48 | 64 | 96;
+}
+const { kisi, yil, boyut = 40 } = Astro.props;
+const foto = yil !== undefined ? kisiFotosu(yil, kisi.foto) : null;
+---
+
+{
+  foto ? (
+    <Picture
+      src={foto}
+      alt=""
+      width={boyut}
+      height={boyut}
+      densities={[1, 2]}
+      formats={["avif", "webp"]}
+      fit="cover"
+      position="top"
+      loading="lazy"
+      decoding="async"
+      class:list={["avatar", "avatar--foto", `avatar--${boyut}`]}
+    />
+  ) : (
+    <span class:list={["avatar", avatarRenkSinifi(kisi.id), `avatar--${boyut}`]} aria-hidden="true">
+      {avatarHarf(kisi)}
+    </span>
+  )
+}
+
+<style is:global>
+  .avatar {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    border-radius: var(--r-full);
+    color: #fff;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.01em;
+  }
+  .avatar--foto { object-fit: cover; background: var(--neutral-100); }
+  .avatar--32 { width: 32px; height: 32px; font-size: 0.75rem; }
+  .avatar--40 { width: 40px; height: 40px; font-size: 0.875rem; }
+  .avatar--48 { width: 48px; height: 48px; font-size: 1rem; }
+  .avatar--64 { width: 64px; height: 64px; font-size: 1.25rem; }
+  .avatar--96 { width: 96px; height: 96px; font-size: 1.75rem; }
+  .avatar--r0 { background: var(--primary-600); }
+  .avatar--r1 { background: var(--primary-700); }
+  .avatar--r2 { background: var(--secondary-600); }
+  .avatar--r3 { background: var(--secondary-700); }
+  .avatar--r4 { background: var(--accent-800); }
+  .avatar--r5 { background: var(--neutral-700); }
+</style>

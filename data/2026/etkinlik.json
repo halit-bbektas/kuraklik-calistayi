@@ -1,0 +1,126 @@
+{
+  "_not": "Bilinmeyenler [ ] / null: salon, bina, yerleşke, katılım belgesi, öğrenci koşulları, kayıt ve 3. gün saatleri.",
+  "yil": 2026,
+  "ad": {
+    "tr": "Kuraklık ve Sürdürülebilir Su Yönetimi Öğrenci Çalıştayı"
+  },
+  "adVurgu": {
+    "tr": "Kuraklık ve Sürdürülebilir Su Yönetimi"
+  },
+  "kisaAd": {
+    "tr": "Kuraklık ve Su Yönetimi Öğrenci Çalıştayı 2026"
+  },
+  "ozet": {
+    "tr": "İklim değişikliği, artan su talebi ve doğal kaynaklar üzerindeki baskılar, kuraklıkla mücadeleyi ve sürdürülebilir su yönetimini bölgesel kalkınmanın öncelikli konularından biri hâline getirmektedir. Kırşehir Ahi Evran Üniversitesi ev sahipliğinde, KOP Bölgesi Üniversiteler Birliği (UNİKOP) desteğiyle 22–24 Aralık 2026 tarihlerinde gerçekleştirilecek Kuraklık ve Sürdürülebilir Su Yönetimi Öğrenci Çalıştayı, bu sorunların gençlerin bakış açısıyla ele alınmasını ve gençlerin çözüm üretme süreçlerine aktif katılımını amaçlamaktadır."
+  },
+  "amac": {
+    "tr": "UNİKOP Bölgesel Kalkınma Sempozyumu ile bütünleşen çalıştay programı, gençlerin bölgesel kalkınma süreçlerine katkı sunmalarına, üniversiteler arası iş birliğinin güçlendirilmesine ve sürdürülebilir su yönetimine yönelik ortak bir gelecek vizyonunun geliştirilmesine zemin hazırlamayı hedeflemektedir."
+  },
+  "kapsam": {
+    "tr": "Farklı üniversitelerden ve disiplinlerden öğrencileri bir araya getirecek çalıştayda; su ve tarım, su ve hayvancılık, iklim değişikliği, su yönetimi ve politika, teknoloji ve dijital çözümler olmak üzere beş tematik alanda çalışmalar yürütülecektir. Katılımcılar, interaktif atölyeler, tematik masa çalışmaları ve ortak tasarım yöntemleri aracılığıyla bölgesel sorunları belirleyecek, analiz edecek ve uygulanabilir çözüm önerileri geliştirecektir."
+  },
+  "altTemalar": [
+    {
+      "baslik": {
+        "tr": "Su ve Tarım"
+      },
+      "ikon": "wheat"
+    },
+    {
+      "baslik": {
+        "tr": "Su ve Hayvancılık"
+      },
+      "ikon": "beef"
+    },
+    {
+      "baslik": {
+        "tr": "İklim Değişikliği"
+      },
+      "ikon": "cloud-sun-rain"
+    },
+    {
+      "baslik": {
+        "tr": "Su Yönetimi ve Politika"
+      },
+      "ikon": "landmark"
+    },
+    {
+      "baslik": {
+        "tr": "Teknoloji ve Dijital Çözümler"
+      },
+      "ikon": "cpu"
+    }
+  ],
+  "ska": [],
+  "cerceve": [],
+  "baslangic": "2026-12-22",
+  "bitis": "2026-12-24",
+  "mekan": {
+    "yerleske": {
+      "tr": "[YERLEŞKE]"
+    },
+    "bina": {
+      "tr": "[BİNA]"
+    },
+    "salon": {
+      "tr": "[SALON]"
+    },
+    "adres": {
+      "tr": "Kırşehir, Türkiye"
+    },
+    "koordinat": null
+  },
+  "katilimBicimi": "yuz-yuze",
+  "paydaslar": [
+    {
+      "logoId": "kaeu",
+      "rol": "duzenleyen",
+      "aciklama": {
+        "tr": "Ev sahibi"
+      }
+    },
+    {
+      "logoId": "unikop",
+      "rol": "destekleyen"
+    }
+  ],
+  "basvuru": {
+    "acilis": null,
+    "kapanis": null,
+    "kontenjanDoldu": false,
+    "sonGunUyarisi": 3,
+    "belge": {
+      "tr": "[Katılım belgesi verilir mi, nasıl?]"
+    },
+    "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdA9MYbvbi9eJS0SSsy2ZWYB5ZXhIxJh42cdqO2Ln7_2_jMtw/viewform?usp=publish-editor",
+    "roller": [
+      {
+        "id": "ogrenci",
+        "baslik": {
+          "tr": "Öğrenci"
+        },
+        "kosullar": [
+          {
+            "tr": "[Koşul]"
+          }
+        ]
+      }
+    ],
+    "bildiri": {
+      "var": false,
+      "_not": "Bildiri/özet alınıp alınmayacağı teyit edilecek."
+    }
+  },
+  "onemliTarihler": [
+    {
+      "tarih": "2026-12-22",
+      "baslik": {
+        "tr": "Çalıştay"
+      }
+    }
+  ],
+  "ogGorseli": "/og/2026.png",
+  "altBaslik": {
+    "tr": "Su Güvenliği, Gençlik Katılımı ve Ortak Çözümler"
+  }
+}

@@ -1,0 +1,40 @@
+---
+/**
+ * Sosyal ağ ikonu (Simple Icons, CC0). Marka kuralları nedeniyle paketten kaldırılmış ağlarda
+ * (ör. LinkedIn) genel Lucide "link" ikonuna düşer.
+ */
+import * as si from "simple-icons";
+import Icon from "./Icon.astro";
+
+interface Props {
+  ag: "x" | "instagram" | "linkedin" | "youtube" | "facebook";
+  boyut?: 20 | 24;
+}
+const { ag, boyut = 20 } = Astro.props;
+const ESLESME: Record<string, string> = {
+  x: "siX",
+  instagram: "siInstagram",
+  youtube: "siYoutube",
+  facebook: "siFacebook",
+  linkedin: "siLinkedin",
+};
+const ikon = (si as unknown as Record<string, { path: string } | undefined>)[ESLESME[ag]];
+---
+
+{
+  ikon ? (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={boyut}
+      height={boyut}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d={ikon.path} />
+    </svg>
+  ) : (
+    <Icon ad="link" boyut={boyut} />
+  )
+}

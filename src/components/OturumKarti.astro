@@ -1,0 +1,326 @@
+---
+/**
+ * Program satırı (zaman çizelgesi): solda saat, ortada çizgi üzerinde nokta, sağda kart.
+ * Telefonda tek sütun: çizgi solda, saat kartın üstünde.
+ * Oturum türü ikon ve renkle ayrılır; aralar sade ve incedir.
+ * Uzun açıklama "Detay" ile açılıp kapanır (<details>: JS'siz, klavyeyle erişilebilir).
+ * data-* nitelikleri tarayıcıdaki "şu an / sıradaki" vurgusu içindir (src/scripts/program.ts).
+ */
+import Icon from "./Icon.astro";
+import Avatar from "./Avatar.astro";
+import type { KisiT, OturumT } from "../veri/semalar";
+import type { TakvimOlayi } from "../veri/takvim";
+import { googleTakvimUrl } from "../veri/takvim";
+import { TUR_GORSEL, oturumSaati, takvimlik, zamanli } from "../veri/program-bilgi";
+import { bilinen, gorunenAd, m, saatYaz } from "../veri/yardimci";
+import { yol } from "../veri/gezinme";
+
+interface Props {
+  oturum: OturumT;
+  yil: number;
+  salonAdi: string | null;
+  kisiler: Map<string, KisiT>;
+  takvimOlayi: TakvimOlayi | null;
+  takvimGoster: boolean;
+}
+const { oturum: o, yil, salonAdi, kisiler, takvimOlayi, takvimGoster } = Astro.props;
+const ara = o.tur === "ara";
+const ogle = ara && /öğle/i.test(m(o.baslik));
+const gorsel = TUR_GORSEL[o.tur];
+const ikon = ara ? (ogle ? "utensils" : "coffee") : gorsel.ikon;
+const aciklama = bilinen(o.aciklama);
+const uzunAciklama = Boolean(aciklama && aciklama.length > 140);
+const moderatorler = o.moderatorler.map((id) => kisiler.get(id)).filter((k): k is KisiT => Boolean(k));
+const konusmacilar = o.konusmacilar
+  .map((k) => ({ kisi: kisiler.get(k.kisiId), konu: bilinen(k.konu) }))
+  .filter((k): k is { kisi: KisiT; konu: string | null } => Boolean(k.kisi));
+const kisiHref = (k: KisiT) => yol(`/${yil}/konusmacilar/#${k.id}`);
+---
+
+<li
+  class:list={["oturum", `oturum--${o.tur}`, `tur-${gorsel.renk}`]}
+  id={o.id}
+  data-oturum
+  data-tur={o.tur}
+  data-baslangic={zamanli(o) ? o.baslangic : undefined}
+  data-bitis={zamanli(o) ? o.bitis : undefined}
+>
+  {
+    zamanli(o) ? (
+      <p class="oturum__saat">
+        <time datetime={o.baslangic}>{saatYaz(o.baslangic)}</time>
+        <span aria-hidden="true">–</span>
+        <span class="sr-only">ile</span>
+        <time datetime={o.bitis}>{saatYaz(o.bitis)}</time>
+      </p>
+    ) : (
+      <p class="oturum__saat oturum__saat--belirsiz">{oturumSaati(o)}</p>
+    )
+  }
+  <span class="oturum__nokta" aria-hidden="true" />
+
+  <div class="oturum__kart">
+    {
+      ara ? (
+        <p class="oturum__ara">
+          <Icon ad={ikon} boyut={18} />
+          <span>{m(o.baslik)}</span>
+          <span class="oturum__durum" data-durum-rozet hidden />
+        </p>
+      ) : (
+        <>
+          <div class="oturum__bas">
+            <span class="oturum__ikon" aria-hidden="true">
+              <Icon ad={ikon} boyut={20} />
+            </span>
+            <div class="oturum__bas-metin">
+              <span class="oturum__durum" data-durum-rozet hidden />
+              <h3 class="oturum__baslik">{m(o.baslik)}</h3>
+            </div>
+          </div>
+
+          {(salonAdi || moderatorler.length > 0) && (
+            <ul class="oturum__bilgiler">
+              {salonAdi && (
+                <li>
+                  <Icon ad="map-pin" boyut={16} />
+                  <span>{salonAdi}</span>
+                </li>
+              )}
+              {moderatorler.length > 0 && (
+                <li>
+                  <Icon ad="mic" boyut={16} />
+                  <span>
+                    <span class="oturum__rol">Moderatör:</span>{" "}
+                    {moderatorler.map((k, i) => (
+                      <>
+                        {i > 0 && ", "}
+                        <a href={kisiHref(k)}>{gorunenAd(k)}</a>
+                      </>
+                    ))}
+                  </span>
+                </li>
+              )}
+            </ul>
+          )}
+
+          {konusmacilar.length > 0 && (
+            <ul class="oturum__konusmacilar" aria-label="Konuşmacılar">
+              {konusmacilar.map(({ kisi, konu }) => (
+                <li>
+                  <a href={kisiHref(kisi)} class="kisi">
+                    <Avatar kisi={kisi} yil={yil} boyut={40} />
+                    <span>
+                      <span class="kisi__ad">{gorunenAd(kisi)}</span>
+                      <span class="kisi__alt">{konu ?? m(kisi.kurum)}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {aciklama &&
+            (uzunAciklama ? (
+              <details class="oturum__detay">
+                <summary>
+                  Detay <Icon ad="chevron-down" boyut={16} class="oturum__detay-ok" />
+                </summary>
+                <p>{aciklama}</p>
+              </details>
+            ) : (
+              <p class="oturum__aciklama">{aciklama}</p>
+            ))}
+
+          {o.sunumDosyasi && (
+            <p class="oturum__ek">
+              <Icon ad="file-down" boyut={16} />
+              <a href={yol(o.sunumDosyasi)}>Sunum dosyası</a>
+            </p>
+          )}
+
+          {takvimGoster && takvimlik(o) && takvimOlayi && (
+            <details class="oturum__takvim">
+              <summary>
+                <Icon ad="calendar-plus" boyut={16} />
+                Takvime ekle<span class="sr-only">: {m(o.baslik)}</span>
+              </summary>
+              <div class="oturum__takvim-menu">
+                <a href={yol(`/${yil}/program/${o.id}.ics`)}>Takvim dosyası</a>
+                <a href={googleTakvimUrl(takvimOlayi)} target="_blank" rel="noopener noreferrer">
+                  Google Takvim<span class="sr-only"> (yeni sekmede açılır)</span>
+                </a>
+              </div>
+            </details>
+          )}
+        </>
+      )
+    }
+  </div>
+</li>
+
+<style>
+  /* ── Tür renkleri: ikon kutusu, nokta ve hover kenarı aynı rengi kullanır (metin kontrastı ≥ 4,5:1) ── */
+  .tur-mavi { --tur: var(--primary-600); --tur-zemin: var(--primary-50); }
+  .tur-yesil { --tur: var(--secondary-700); --tur-zemin: var(--secondary-50); }
+  .tur-turkuaz { --tur: #00707c; --tur-zemin: #e0f7fa; }
+  .tur-amber { --tur: var(--accent-700); --tur-zemin: var(--accent-50); }
+  .tur-gri { --tur: var(--neutral-600); --tur-zemin: var(--neutral-100); }
+
+  /* ── Satır: telefonda tek sütun (çizgi solda) ── */
+  .oturum {
+    --sol: 30px; /* telefonda kartın çizgiden uzaklığı */
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    padding-left: var(--sol);
+    scroll-margin-top: calc(var(--header-h) + 96px);
+  }
+  .oturum__nokta {
+    position: absolute;
+    left: 3px;
+    top: 7px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 3px solid var(--tur);
+    box-shadow: 0 0 0 4px var(--bg);
+    transition: background-color var(--dur-2) var(--ease-standard), transform var(--dur-2) var(--ease-standard);
+  }
+  .oturum--ara .oturum__nokta { width: 10px; height: 10px; left: 5px; top: 9px; border-width: 2px; border-color: var(--neutral-400); }
+
+  .oturum__saat {
+    justify-self: start;
+    display: inline-flex;
+    gap: 2px;
+    margin: 0;
+    padding: 2px var(--space-3);
+    border-radius: var(--r-full);
+    background: var(--tur-zemin);
+    font-size: var(--fs-small);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--primary-800);
+    white-space: nowrap;
+  }
+  .oturum__saat--belirsiz { background: var(--neutral-100); font-weight: 600; color: var(--text-muted); font-variant-numeric: normal; }
+  .oturum--ara .oturum__saat { background: transparent; padding-inline: 0; font-weight: 600; color: var(--text-muted); }
+
+  .oturum__kart {
+    min-width: 0;
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--e1);
+    transition:
+      transform var(--dur-3) var(--ease-standard),
+      box-shadow var(--dur-3) var(--ease-standard),
+      border-color var(--dur-2) var(--ease-standard);
+  }
+  @media (hover: hover) {
+    .oturum:not(.oturum--ara) .oturum__kart:hover { transform: translateY(-2px); box-shadow: var(--e2); border-color: var(--tur); }
+  }
+  .oturum--ara .oturum__kart { padding-block: var(--space-2); background: transparent; border-style: dashed; box-shadow: none; }
+
+  /* ── Masaüstü: saat solda, çizgi ortada, kart sağda ── */
+  @media (min-width: 768px) {
+    .oturum {
+      grid-template-columns: 8.5rem minmax(0, 1fr);
+      column-gap: var(--space-12);
+      padding-left: 0;
+      align-items: start;
+    }
+    .oturum__saat { justify-self: end; margin-top: var(--space-4); }
+    .oturum--ara .oturum__saat { margin-top: var(--space-2); }
+    .oturum__nokta { left: calc(8.5rem + var(--space-12) / 2 - 7px); top: calc(var(--space-4) + 6px); }
+    .oturum--ara .oturum__nokta { left: calc(8.5rem + var(--space-12) / 2 - 5px); top: calc(var(--space-2) + 9px); }
+    .oturum__kart { padding: var(--space-5) var(--space-6); }
+    .oturum--ara .oturum__kart { padding-block: var(--space-2); }
+  }
+
+  /* ── Kart içeriği ── */
+  .oturum__bas { display: flex; align-items: flex-start; gap: var(--space-3); }
+  .oturum__ikon {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--tur-zemin);
+    color: var(--tur);
+  }
+  .oturum__bas-metin { display: grid; gap: var(--space-1); min-width: 0; padding-top: 2px; }
+  .oturum__baslik { margin: 0; font-size: var(--fs-h4); line-height: 1.35; overflow-wrap: anywhere; }
+  .oturum__ara { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; font-weight: 500; color: var(--text-muted); }
+
+  .oturum__bilgiler { list-style: none; display: grid; gap: var(--space-1); margin: 0; padding: 0 0 0 calc(40px + var(--space-3)); font-size: var(--fs-small); color: var(--text-2); }
+  .oturum__bilgiler li { display: flex; align-items: flex-start; gap: var(--space-2); }
+  .oturum__bilgiler :global(.ikon) { flex: none; margin-top: 3px; color: var(--tur); }
+  .oturum__rol { font-weight: 600; }
+  .oturum__aciklama { margin: 0; padding-left: calc(40px + var(--space-3)); color: var(--text-2); }
+  .oturum__ek { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding-left: calc(40px + var(--space-3)); font-size: var(--fs-small); }
+
+  .oturum__konusmacilar { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; padding: 0 0 0 calc(40px + var(--space-3)); }
+  .kisi { display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--tap); color: var(--text); text-decoration: none; }
+  @media (hover: hover) {
+    .kisi:hover .kisi__ad { text-decoration: underline; }
+  }
+  .kisi > span:last-child { display: grid; line-height: 1.3; }
+  .kisi__ad { font-weight: 600; font-size: var(--fs-small); }
+  .kisi__alt { font-size: var(--fs-caption); color: var(--text-muted); }
+
+  /* Detay (akordiyon) ve takvim menüsü */
+  .oturum__detay, .oturum__takvim { padding-left: calc(40px + var(--space-3)); font-size: var(--fs-small); }
+  .oturum__detay summary, .oturum__takvim summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap);
+    padding: 0 var(--space-3);
+    margin-left: calc(-1 * var(--space-3));
+    border-radius: var(--r-full);
+    color: var(--link);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    transition: background-color var(--dur-2) var(--ease-standard);
+  }
+  .oturum__detay summary::-webkit-details-marker, .oturum__takvim summary::-webkit-details-marker { display: none; }
+  @media (hover: hover) {
+    .oturum__detay summary:hover, .oturum__takvim summary:hover { background: var(--primary-50); }
+  }
+  .oturum__detay :global(.oturum__detay-ok) { transition: transform var(--dur-2) var(--ease-standard); }
+  .oturum__detay[open] :global(.oturum__detay-ok) { transform: rotate(180deg); }
+  .oturum__detay p { margin: var(--space-1) 0 0; font-size: var(--fs-body); color: var(--text-2); }
+  .oturum__takvim-menu { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); padding: var(--space-1) 0 0; }
+  .oturum__takvim-menu a { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; }
+
+  /* ── Etkinlik günü: şu an / sıradaki / geçti ── */
+  .oturum__durum { justify-self: start; padding: 2px var(--space-2); border-radius: var(--r-xs); font-size: var(--fs-caption); font-weight: 700; }
+  .oturum__durum[hidden] { display: none; }
+  .oturum[data-durum="simdi"] .oturum__kart { border-color: var(--primary-600); box-shadow: 0 0 0 2px var(--primary-600), var(--e2); }
+  .oturum[data-durum="simdi"] .oturum__nokta { background: var(--primary-600); border-color: var(--primary-600); animation: nabiz-nokta 2s var(--ease-standard) infinite; }
+  .oturum[data-durum="simdi"] .oturum__durum { background: var(--primary-600); color: #fff; }
+  .oturum[data-durum="siradaki"] .oturum__durum { background: var(--accent-100); color: var(--accent-800); }
+  /* Geçen oturum: opacity KULLANILMAZ (kontrastı düşürür); yalnızca renk bir ton açılır */
+  .oturum[data-durum="gecti"] .oturum__kart { background: var(--bg-alt); box-shadow: none; }
+  .oturum[data-durum="gecti"] .oturum__baslik { color: var(--text-2); }
+  .oturum[data-durum="gecti"] .oturum__nokta { background: var(--neutral-300); border-color: var(--neutral-400); }
+  @keyframes nabiz-nokta {
+    0%, 100% { box-shadow: 0 0 0 4px var(--bg), 0 0 0 4px rgb(1 88 164 / 0.35); }
+    50% { box-shadow: 0 0 0 4px var(--bg), 0 0 0 10px rgb(1 88 164 / 0); }
+  }
+
+  /* Telefonda oturum başına takvim linki yerine üst çubuktaki "Takvime ekle" (tüm program) kullanılır */
+  @media (max-width: 767px) {
+    .oturum__takvim { display: none; }
+    .oturum__baslik { font-size: 1.0625rem; }
+    .oturum__bilgiler, .oturum__aciklama, .oturum__ek, .oturum__konusmacilar, .oturum__detay { padding-left: 0; }
+  }
+</style>

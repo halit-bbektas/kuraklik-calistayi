@@ -1,0 +1,61 @@
+---
+/**
+ * ORCID / YÖK Akademik / Google Scholar linkleri (kurullar ve konuşmacılar ortak kullanır).
+ * 44 px dokunma alanı; ekran okuyucu etiketi kişinin adını ve hedefi söyler.
+ */
+import * as si from "simple-icons";
+import Icon from "./Icon.astro";
+import type { KisiT } from "../veri/semalar";
+import { gorunenAd } from "../veri/yardimci";
+
+interface Props {
+  kisi: KisiT;
+}
+const { kisi } = Astro.props;
+const ad = gorunenAd(kisi);
+const linkler = [
+  kisi.orcid && { ad: "ORCID", url: `https://orcid.org/${kisi.orcid}`, yol: si.siOrcid.path },
+  kisi.yokAkademik && { ad: "YÖK Akademik", url: kisi.yokAkademik, lucide: "graduation-cap" },
+  kisi.scholar && { ad: "Google Scholar", url: kisi.scholar, yol: si.siGooglescholar.path },
+].filter(Boolean) as { ad: string; url: string; yol?: string; lucide?: string }[];
+---
+
+{
+  linkler.length > 0 && (
+    <ul class="kisi-linkleri">
+      {linkler.map((l) => (
+        <li>
+          <a href={l.url} target="_blank" rel="noopener noreferrer" aria-label={`${ad}: ${l.ad} profili (yeni sekmede açılır)`}>
+            {l.yol ? (
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                <path d={l.yol} />
+              </svg>
+            ) : (
+              <Icon ad={l.lucide!} boyut={20} />
+            )}
+            <span aria-hidden="true">{l.ad}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .kisi-linkleri { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0; }
+  .kisi-linkleri a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap);
+    padding: 0 var(--space-3);
+    margin-left: calc(-1 * var(--space-3));
+    border-radius: var(--r-sm);
+    font-size: var(--fs-caption);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .kisi-linkleri a:hover { background: var(--primary-50); }
+  }
+</style>

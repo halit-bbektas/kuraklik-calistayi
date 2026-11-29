@@ -1,0 +1,68 @@
+---
+/** Ana sayfa bölüm çerçevesi: üst satır, H2, "tümü" linki, zemin rengi (ritmik bölüm zeminleri). */
+import Icon from "./Icon.astro";
+
+interface Props {
+  id: string;
+  baslik: string;
+  ustSatir?: string;
+  linkHref?: string;
+  linkMetin?: string;
+  zemin?: "beyaz" | "acik" | "yesil";
+}
+const { id, baslik, ustSatir, linkHref, linkMetin = "Tümünü gör", zemin = "beyaz" } = Astro.props;
+---
+
+<section class:list={["bolum", `bolum--${zemin}`]} aria-labelledby={id}>
+  <div class="container">
+    <div class="bolum__bas">
+      <div>
+        {ustSatir && <p class="bolum__ust">{ustSatir}</p>}
+        <h2 id={id} class="bolum__baslik">{baslik}</h2>
+      </div>
+      {
+        linkHref && (
+          <a class="bolum__link" href={linkHref}>
+            {linkMetin} <Icon ad="arrow-right" boyut={16} />
+          </a>
+        )
+      }
+    </div>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .bolum { padding-block: var(--section-y); }
+  .bolum--beyaz + .bolum--beyaz { padding-top: 0; } /* art arda iki beyaz bölüm: çift boşluk olmasın */
+  .bolum--acik { background: var(--bg-alt); }
+  .bolum--yesil { background: linear-gradient(135deg, var(--secondary-50) 0%, var(--primary-50) 100%); }
+  .bolum__bas { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3) var(--space-6); margin-bottom: var(--space-10); }
+  .bolum__ust { display: inline-flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-3); font-size: var(--fs-h6); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--primary-700); }
+  .bolum__ust::before { content: ""; width: 20px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--primary-600), var(--secondary-500)); }
+  .bolum--yesil .bolum__ust { color: var(--secondary-700); }
+  .bolum__baslik { margin: 0; letter-spacing: -0.03em; }
+  @media (max-width: 639px) {
+    .bolum__bas { margin-bottom: var(--space-6); gap: var(--space-3); }
+    .bolum__link { min-height: 40px; padding: 0 var(--space-4); font-size: var(--fs-small); }
+  }
+  .bolum__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap);
+    padding: 0 var(--space-5);
+    border-radius: var(--r-full);
+    background: var(--primary-50);
+    color: var(--primary-700);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color var(--dur-1) var(--ease-standard);
+  }
+  .bolum--acik .bolum__link { background: var(--primary-100); }
+  .bolum--yesil .bolum__link { background: rgb(255 255 255 / 0.75); }
+  @media (hover: hover) {
+    .bolum__link:hover { background: var(--primary-100); color: var(--primary-800); text-decoration: none; }
+    .bolum--acik .bolum__link:hover, .bolum--yesil .bolum__link:hover { background: var(--primary-200); }
+  }
+</style>

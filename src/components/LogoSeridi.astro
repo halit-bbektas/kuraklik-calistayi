@@ -1,0 +1,105 @@
+---
+/**
+ * Katmanlı logo şeridi
+ * - Gruplar: Katkı veren · Destekleyen (roller etkinlik.json → paydaslar'dan; ev sahibi üniversite header'da)
+ * - Eşit optik ağırlık: aynı yükseklik değil, aynı görsel alan (optikBoyut)
+ * - width/height her zaman yazılır → sayfa kayması (CLS) olmaz
+ */
+import type { EtkinlikT, LogoT } from "../veri/semalar";
+import { m, optikBoyut, yerTutucuMu } from "../veri/yardimci";
+import { yol } from "../veri/gezinme";
+import { s, type Dil } from "../i18n/sozluk";
+
+interface Props {
+  paydaslar: EtkinlikT["paydaslar"];
+  logolar: LogoT[];
+  alan?: number; // hedef görsel alan (px²)
+  dil?: Dil;
+}
+const { paydaslar, logolar, alan = 2400, dil = "tr" } = Astro.props;
+const t = s(dil);
+
+const GRUPLAR = [
+  { rol: "katki", etiket: t.logo.katki },
+  { rol: "destekleyen", etiket: t.logo.destekleyen },
+] as const;
+const logoMap = new Map(logolar.map((l) => [l.id, l]));
+const gruplar = GRUPLAR.map((g) => ({
+  ...g,
+  ogeler: paydaslar
+    .filter((p) => p.rol === g.rol)
+    .map((p) => logoMap.get(p.logoId))
+    .filter((l): l is LogoT => Boolean(l))
+    .map((l) => ({ logo: l, boyut: optikBoyut(l.oran, alan, l.optikOlcek) })),
+})).filter((g) => g.ogeler.length);
+---
+
+<div class="logo-seridi">
+  {
+    gruplar.map((g) => (
+      <div class="logo-grup">
+        <p class="logo-grup__etiket">{g.etiket}</p>
+        <ul class="logo-grup__liste">
+          {g.ogeler.map(({ logo, boyut }) => {
+            const resim = (
+              <img
+                src={yol(logo.dosya)}
+                width={boyut.genislik}
+                height={boyut.yukseklik}
+                alt={m(logo.ad, dil)}
+                loading="lazy"
+                decoding="async"
+              />
+            );
+            return (
+              <li>
+                {yerTutucuMu(logo.url) ? (
+                  resim
+                ) : (
+                  <a href={logo.url} target="_blank" rel="noopener noreferrer">
+                    {resim}
+                    <span class="sr-only">{t.yeniSekme}</span>
+                  </a>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .logo-seridi {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8) var(--space-12);
+    align-items: flex-start;
+  }
+  .logo-grup__etiket {
+    margin: 0 0 var(--space-3);
+    font-size: var(--fs-h6);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .logo-grup__liste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-6) var(--space-10);
+  }
+  .logo-grup__liste a {
+    display: block;
+    border-radius: var(--r-xs);
+  }
+  .logo-grup__liste img {
+    max-width: none;
+    object-fit: contain;
+  }
+</style>

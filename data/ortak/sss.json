@@ -1,0 +1,6 @@
+[
+  {"id": "kimler-katilabilir", "kategori": "basvuru", "sira": 1, "anaSayfa": true, "soru": {"tr": "Çalıştaya kimler katılabilir?"}, "cevap": {"tr": "Çalıştay, farklı üniversitelerden ve disiplinlerden öğrencilere yöneliktir. Katılım formu [Başvuru](/2026/basvuru/) sayfasında."}},
+  {"id": "nasil-basvurulur", "kategori": "basvuru", "sira": 2, "anaSayfa": true, "soru": {"tr": "Nasıl başvurabilirim?"}, "cevap": {"tr": "[Başvuru](/2026/basvuru/) sayfasındaki katılım formunu doldurmanız yeterlidir."}},
+  {"id": "ne-zaman-nerede", "kategori": "program", "sira": 3, "anaSayfa": true, "soru": {"tr": "Çalıştay ne zaman ve nerede yapılacak?"}, "cevap": {"tr": "Çalıştay **22–24 Aralık 2026** tarihlerinde Kırşehir Ahi Evran Üniversitesi ev sahipliğinde Kırşehir'de yapılacak. Gün gün akış için [Program](/2026/program/) sayfasına bakabilirsiniz."}},
+  {"id": "hangi-konular", "kategori": "genel", "sira": 4, "anaSayfa": true, "soru": {"tr": "Çalıştayda hangi konular ele alınacak?"}, "cevap": {"tr": "Çalışmalar beş tematik alanda yürütülecek: su ve tarım, su ve hayvancılık, iklim değişikliği, su yönetimi ve politika, teknoloji ve dijital çözümler. Katılımcılar interaktif atölyeler, tematik masa çalışmaları ve ortak tasarım yöntemleriyle bölgesel sorunlara çözüm önerileri geliştirecek."}}
+]

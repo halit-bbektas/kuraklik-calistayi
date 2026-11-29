@@ -1,0 +1,249 @@
+{
+  "title": "site.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "alanAdi": {
+      "type": "string"
+    },
+    "tabanYol": {
+      "default": "/",
+      "type": "string",
+      "format": "starts_with",
+      "pattern": "^\\/.*"
+    },
+    "siteAdi": {
+      "type": "object",
+      "properties": {
+        "tr": {
+          "type": "string",
+          "minLength": 1
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "tr"
+      ],
+      "additionalProperties": false
+    },
+    "kisaAd": {
+      "type": "object",
+      "properties": {
+        "tr": {
+          "type": "string",
+          "minLength": 1
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "tr"
+      ],
+      "additionalProperties": false
+    },
+    "aktifYil": {
+      "type": "integer",
+      "minimum": 2026,
+      "maximum": 9007199254740991
+    },
+    "diller": {
+      "default": [
+        "tr"
+      ],
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "tr",
+          "en"
+        ]
+      }
+    },
+    "kurum": {
+      "type": "object",
+      "properties": {
+        "ad": {
+          "type": "object",
+          "properties": {
+            "tr": {
+              "type": "string",
+              "minLength": 1
+            },
+            "en": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "tr"
+          ],
+          "additionalProperties": false
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "_not": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "ad",
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "iletisim": {
+      "type": "object",
+      "properties": {
+        "eposta": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "email",
+              "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\[[^\\]]*\\]$"
+            }
+          ]
+        },
+        "telefon": {
+          "type": "string"
+        },
+        "adres": {
+          "type": "object",
+          "properties": {
+            "tr": {
+              "type": "string",
+              "minLength": 1
+            },
+            "en": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "tr"
+          ],
+          "additionalProperties": false
+        },
+        "sorumlular": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "adSoyad": {
+                "type": "string"
+              },
+              "gorev": {
+                "type": "object",
+                "properties": {
+                  "tr": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "en": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "tr"
+                ],
+                "additionalProperties": false
+              },
+              "eposta": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^\\[[^\\]]*\\]$"
+                  }
+                ]
+              },
+              "telefon": {
+                "type": "string"
+              },
+              "_not": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "adSoyad",
+              "gorev",
+              "eposta"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "_not": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "eposta",
+        "adres",
+        "sorumlular"
+      ],
+      "additionalProperties": false
+    },
+    "sosyal": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ag": {
+            "type": "string",
+            "enum": [
+              "x",
+              "instagram",
+              "linkedin",
+              "youtube",
+              "facebook"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "_not": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ag",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "etiket": {
+      "type": "string"
+    },
+    "_not": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "alanAdi",
+    "siteAdi",
+    "kisaAd",
+    "aktifYil",
+    "kurum",
+    "iletisim"
+  ],
+  "additionalProperties": false
+}

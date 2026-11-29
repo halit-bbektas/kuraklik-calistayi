@@ -1,0 +1,67 @@
+---
+import { duyuruListesi } from "../veri/icerik-bilgi";
+/**
+ * <head> içi SEO: title, description, canonical, Open Graph, Twitter Card, hreflang, JSON-LD.
+ * Bütün mutlak URL'ler data/site.json → alanAdi'dan üretilir.
+ */
+import { aktifYil, veriyiAl } from "../veri/yukle";
+import { tamUrl } from "../veri/seo";
+import { m } from "../veri/yardimci";
+
+interface Props {
+  baslik: string; // tam <title>
+  aciklama: string;
+  yol: string; // "/2026/program/" (tabanYol hariç)
+  ogGorsel?: string; // public/ altındaki yol; yoksa aktif yılın ogGorseli
+  ogTur?: "website" | "article";
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>[];
+  dil?: "tr" | "en";
+  /** Sayfanın dil karşılıkları (göreli yol). Yalnızca İngilizce sürümü GERÇEKTEN olan sayfalar verir. */
+  alternatif?: { tr: string; en: string };
+}
+const { baslik, aciklama, yol, ogGorsel, ogTur = "website", noindex = false, jsonLd = [] } = Astro.props;
+const { site } = veriyiAl();
+const etkinlik = aktifYil().etkinlik;
+
+const canonical = tamUrl(site, yol);
+const gorsel = tamUrl(site, ogGorsel ?? etkinlik.ogGorseli);
+const { dil = "tr", alternatif } = Astro.props;
+const hreflangVar = Boolean(alternatif && site.diller.includes("en"));
+const duyuruVar = duyuruListesi(veriyiAl()).length > 0;
+---
+
+<title>{baslik}</title>
+<meta name="description" content={aciklama} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex" />}
+
+<meta property="og:type" content={ogTur} />
+<meta property="og:site_name" content={m(site.kisaAd)} />
+<meta property="og:locale" content={dil === "en" ? "en_GB" : "tr_TR"} />
+<meta property="og:url" content={canonical} />
+<meta property="og:title" content={baslik} />
+<meta property="og:description" content={aciklama} />
+<meta property="og:image" content={gorsel} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={m(etkinlik.kisaAd)} />
+<meta name="twitter:card" content="summary_large_image" />
+{duyuruVar && <link rel="alternate" type="application/rss+xml" title={`${m(site.kisaAd)} — Duyurular`} href={tamUrl(site, "/duyurular/rss.xml")} />}
+
+{
+  hreflangVar && alternatif && (
+    <>
+      <link rel="alternate" hreflang="tr" href={tamUrl(site, alternatif.tr)} />
+      <link rel="alternate" hreflang="en" href={tamUrl(site, alternatif.en)} />
+      <link rel="alternate" hreflang="x-default" href={tamUrl(site, alternatif.tr)} />
+    </>
+  )
+}
+
+{
+  /* "<" kaçırılır: veride "</script>" geçse bile etiket erken kapanmaz */
+  jsonLd.map((veri) => (
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(veri).replace(/</g, "\\u003c")} />
+  ))
+}

@@ -1,0 +1,13 @@
+[
+  {
+    "id": "duzenleme",
+    "ad": {
+      "tr": "Düzenleme Kurulu",
+      "en": "Organising Committee"
+    },
+    "sira": 1,
+    "siralama": "unvan-soyad",
+    "_not": "Üyeler kisiler.json'a eklenip buraya kisiId ile yazılır.",
+    "uyeler": []
+  }
+]

@@ -1,0 +1,65 @@
+---
+/**
+ * BM Sürdürülebilir Kalkınma Amacı rozeti — resmî renkler; yazı rengi her amaç için kontrasta göre
+ * seçildi (hepsi ≥ 4,5:1). Satır içi stil yok (CSP): her amaç için sabit sınıf.
+ */
+interface Props {
+  no: number;
+  kisa?: boolean; // yalnızca "SKA 4"
+}
+const { no, kisa = false } = Astro.props;
+const AD: Record<number, string> = {
+  1: "Yoksulluğa Son",
+  2: "Açlığa Son",
+  3: "Sağlıklı ve Kaliteli Yaşam",
+  4: "Nitelikli Eğitim",
+  5: "Toplumsal Cinsiyet Eşitliği",
+  6: "Temiz Su ve Sanitasyon",
+  7: "Erişilebilir ve Temiz Enerji",
+  8: "İnsana Yakışır İş ve Ekonomik Büyüme",
+  9: "Sanayi, Yenilikçilik ve Altyapı",
+  10: "Eşitsizliklerin Azaltılması",
+  11: "Sürdürülebilir Şehirler ve Topluluklar",
+  12: "Sorumlu Üretim ve Tüketim",
+  13: "İklim Eylemi",
+  14: "Sudaki Yaşam",
+  15: "Karasal Yaşam",
+  16: "Barış, Adalet ve Güçlü Kurumlar",
+  17: "Amaçlar için Ortaklıklar",
+};
+---
+
+<span class:list={["ska", `ska--${no}`]} title={`Sürdürülebilir Kalkınma Amacı ${no}: ${AD[no]}`}>
+  <span class="ska__no">SKA {no}</span>{!kisa && <span class="ska__ad">{AD[no]}</span>}
+</span>
+
+<style>
+  .ska {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--r-sm);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .ska__no { font-weight: 800; letter-spacing: 0.02em; }
+  .ska--1 { background: #e5243b; color: #fff; }
+  .ska--2 { background: #dda63a; color: #141c27; }
+  .ska--3 { background: #4c9f38; color: #141c27; }
+  .ska--4 { background: #c5192d; color: #fff; }
+  .ska--5 { background: #ff3a21; color: #141c27; }
+  .ska--6 { background: #26bde2; color: #141c27; }
+  .ska--7 { background: #fcc30b; color: #141c27; }
+  .ska--8 { background: #a21942; color: #fff; }
+  .ska--9 { background: #fd6925; color: #141c27; }
+  .ska--10 { background: #dd1367; color: #fff; }
+  .ska--11 { background: #fd9d24; color: #141c27; }
+  .ska--12 { background: #bf8b2e; color: #141c27; }
+  .ska--13 { background: #3f7e44; color: #fff; }
+  .ska--14 { background: #0a97d9; color: #141c27; }
+  .ska--15 { background: #56c02b; color: #141c27; }
+  .ska--16 { background: #00689d; color: #fff; }
+  .ska--17 { background: #19486a; color: #fff; }
+</style>

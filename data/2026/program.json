@@ -1,0 +1,200 @@
+{
+  "_not": "Saati belli olmayan oturumda baslangic yalnızca tarih (YYYY-AA-GG), bitis null.",
+  "gunler": [
+    {
+      "tarih": "2026-12-22",
+      "baslik": {
+        "tr": "Açılış, Farkındalık ve Problem Belirleme"
+      }
+    },
+    {
+      "tarih": "2026-12-23",
+      "baslik": {
+        "tr": "Problem Analizi ve Çözüm Geliştirme"
+      }
+    },
+    {
+      "tarih": "2026-12-24",
+      "baslik": {
+        "tr": "Sempozyum ve Arazi Çalışması"
+      }
+    }
+  ],
+  "salonlar": [],
+  "oturumlar": [
+    {
+      "id": "g1-kayit",
+      "baslangic": "2026-12-22",
+      "bitis": null,
+      "tur": "kayit",
+      "baslik": {
+        "tr": "Kayıt ve Karşılama"
+      }
+    },
+    {
+      "id": "g1-acilis",
+      "baslangic": "2026-12-22T10:00:00+03:00",
+      "bitis": "2026-12-22T11:00:00+03:00",
+      "tur": "acilis",
+      "baslik": {
+        "tr": "Açılış ve Protokol Konuşmaları"
+      }
+    },
+    {
+      "id": "g1-davetli-1",
+      "baslangic": "2026-12-22T11:00:00+03:00",
+      "bitis": "2026-12-22T11:30:00+03:00",
+      "tur": "oturum",
+      "baslik": {
+        "tr": "Davetli Konuşmacı I"
+      }
+    },
+    {
+      "id": "g1-davetli-2",
+      "baslangic": "2026-12-22T11:30:00+03:00",
+      "bitis": "2026-12-22T12:00:00+03:00",
+      "tur": "oturum",
+      "baslik": {
+        "tr": "Davetli Konuşmacı II"
+      }
+    },
+    {
+      "id": "g1-ogle",
+      "baslangic": "2026-12-22T12:00:00+03:00",
+      "bitis": "2026-12-22T13:30:00+03:00",
+      "tur": "ara",
+      "baslik": {
+        "tr": "Öğle Arası"
+      }
+    },
+    {
+      "id": "g1-fikir-atolyesi",
+      "baslangic": "2026-12-22T13:30:00+03:00",
+      "bitis": "2026-12-22T14:45:00+03:00",
+      "tur": "atolye",
+      "baslik": {
+        "tr": "Gençlerin Gözünden Su: İnteraktif Fikir Atölyesi"
+      }
+    },
+    {
+      "id": "g1-cay",
+      "baslangic": "2026-12-22T14:45:00+03:00",
+      "bitis": "2026-12-22T15:00:00+03:00",
+      "tur": "ara",
+      "baslik": {
+        "tr": "Çay ve Kahve Arası"
+      }
+    },
+    {
+      "id": "g1-tematik-masa",
+      "baslangic": "2026-12-22T15:00:00+03:00",
+      "bitis": "2026-12-22T16:00:00+03:00",
+      "tur": "oturum",
+      "baslik": {
+        "tr": "Tematik Masa Tanışma ve Problem Belirleme Oturumu"
+      }
+    },
+    {
+      "id": "g2-kayit",
+      "baslangic": "2026-12-23",
+      "bitis": null,
+      "tur": "kayit",
+      "baslik": {
+        "tr": "Kayıt ve Karşılama"
+      }
+    },
+    {
+      "id": "g2-problem-analizi",
+      "baslangic": "2026-12-23T10:00:00+03:00",
+      "bitis": "2026-12-23T12:00:00+03:00",
+      "tur": "oturum",
+      "baslik": {
+        "tr": "Tematik Problem Analizi ve Önceliklendirme"
+      }
+    },
+    {
+      "id": "g2-ogle",
+      "baslangic": "2026-12-23T12:00:00+03:00",
+      "bitis": "2026-12-23T13:30:00+03:00",
+      "tur": "ara",
+      "baslik": {
+        "tr": "Öğle Arası"
+      }
+    },
+    {
+      "id": "g2-co-design",
+      "baslangic": "2026-12-23T13:30:00+03:00",
+      "bitis": "2026-12-23T15:30:00+03:00",
+      "tur": "atolye",
+      "baslik": {
+        "tr": "Co-Design Lab: Fikirden Çözüme"
+      }
+    },
+    {
+      "id": "g2-cay",
+      "baslangic": "2026-12-23T15:30:00+03:00",
+      "bitis": "2026-12-23T15:45:00+03:00",
+      "tur": "ara",
+      "baslik": {
+        "tr": "Çay ve Kahve Arası"
+      }
+    },
+    {
+      "id": "g2-ortak-paylasim",
+      "baslangic": "2026-12-23T15:45:00+03:00",
+      "bitis": "2026-12-23T17:00:00+03:00",
+      "tur": "oturum",
+      "baslik": {
+        "tr": "Sorundan Çözüme: Ortak Paylaşım Oturumu"
+      }
+    },
+    {
+      "id": "g2-kapanis",
+      "baslangic": "2026-12-23T17:00:00+03:00",
+      "bitis": "2026-12-23T17:30:00+03:00",
+      "tur": "kapanis",
+      "baslik": {
+        "tr": "Çalıştay Genel Değerlendirme ve Kapanış Oturumu"
+      }
+    },
+    {
+      "id": "g3-ortak-acilis",
+      "baslangic": "2026-12-24",
+      "bitis": null,
+      "tur": "acilis",
+      "baslik": {
+        "tr": "UNİKOP Bölgesel Kalkınma Sempozyumu ile Ortak Açılış Programı"
+      }
+    },
+    {
+      "id": "g3-sempozyum",
+      "baslangic": "2026-12-24",
+      "bitis": null,
+      "tur": "oturum",
+      "baslik": {
+        "tr": "Sempozyum Oturumlarına Katılım"
+      }
+    },
+    {
+      "id": "g3-ogle",
+      "baslangic": "2026-12-24",
+      "bitis": null,
+      "tur": "ara",
+      "baslik": {
+        "tr": "Öğle Arası"
+      }
+    },
+    {
+      "id": "g3-arazi",
+      "baslangic": "2026-12-24",
+      "bitis": null,
+      "tur": "arazi",
+      "baslik": {
+        "tr": "Coğrafya, Su ve İnsan: Kapadokya Arazi Çalışması"
+      },
+      "saatNotu": {
+        "tr": "Öğleden sonra"
+      }
+    }
+  ]
+}

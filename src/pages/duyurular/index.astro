@@ -1,0 +1,64 @@
+---
+import BosDurum from "../../components/BosDurum.astro";
+/**
+ * /duyurular/ — tüm yılların duyuruları. Yıl gruplu; sabitlenenler önce.
+ * RSS: /duyurular/rss.xml
+ */
+import Temel from "../../layouts/Temel.astro";
+import SayfaBasi from "../../components/SayfaBasi.astro";
+import DuyuruKarti from "../../components/DuyuruKarti.astro";
+import Icon from "../../components/Icon.astro";
+import { veriyiAl } from "../../veri/yukle";
+import { yol } from "../../veri/gezinme";
+import { duyuruListesi } from "../../veri/icerik-bilgi";
+
+const v = veriyiAl();
+const duyurular = duyuruListesi(v);
+const yillar = [...new Set(duyurular.map((d) => d.yil))];
+---
+
+<Temel baslik="Duyurular" aciklama="Çalıştayla ilgili duyurular: başvuru, program değişiklikleri ve önemli bilgiler.">
+  <SayfaBasi baslik="Duyurular" aciklama="Başvuru, program ve etkinlik günüyle ilgili güncel bilgiler.">
+    {
+      duyurular.length > 0 && (
+        <p class="rss">
+          <a href={yol("/duyurular/rss.xml")}>
+            <Icon ad="rss" boyut={16} />
+            RSS ile takip edin
+          </a>
+        </p>
+      )
+    }
+  </SayfaBasi>
+  <div class="container-dar duyurular">
+    {
+      duyurular.length ? (
+        yillar.map((y) => (
+          <section class="yil" aria-labelledby={`y-${y}`}>
+            <h2 id={`y-${y}`}>{y}</h2>
+            <div class="liste">
+              {duyurular
+                .filter((d) => d.yil === y)
+                .map((d) => (
+                  <DuyuruKarti duyuru={d} />
+                ))}
+            </div>
+          </section>
+        ))
+      ) : (
+        <BosDurum ikon="megaphone" baslik="Henüz duyuru yayımlanmadı">
+          <p>Başvuru ve program bilgileri açıklandığında burada duyurulacak.</p>
+        </BosDurum>
+      )
+    }
+  </div>
+</Temel>
+
+<style>
+  .rss { margin: var(--space-4) 0 0; }
+  .rss a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); font-size: var(--fs-small); font-weight: 600; }
+  .duyurular { padding-block: var(--space-10) var(--section-y); }
+  .yil + .yil { margin-top: var(--space-12); }
+  .yil h2 { font-size: var(--fs-h3); }
+  .liste { display: grid; gap: var(--space-4); }
+</style>

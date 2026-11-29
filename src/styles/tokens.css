@@ -1,0 +1,183 @@
+/* ==========================================================================
+   TASARIM TOKEN'LARI — tek kaynak
+   Palet KAEÜ logosunun mavi / yeşil / sarı-turuncu renklerinden türetildi.
+   Kontrast oranları beyaz zemine göre ölçüldü; metin için ≥4,5:1 olanlar işaretli.
+   ========================================================================== */
+:root {
+  /* ── Renk: primary (KAEÜ mavisi) ─────────────────────────────────────── */
+  --primary-50: #eef5fc;
+  --primary-100: #d6e7f7;
+  --primary-200: #adcfef;
+  --primary-300: #7ab0e3;
+  --primary-400: #3f8bd2;
+  --primary-500: #0f6cc0; /* 5,35:1 — odak halkası */
+  --primary-600: #0158a4; /* 7,16:1 — marka, birincil buton, link */
+  --primary-700: #024685; /* 9,47:1 — hover */
+  --primary-800: #053868;
+  --primary-900: #082a4d; /* footer zemini; üstünde beyaz 14,50:1 */
+
+  /* ── secondary (koyu yeşil: sürdürülebilirlik) ───────────────────────── */
+  --secondary-50: #f0f8f3;
+  --secondary-100: #dcf0e4;
+  --secondary-200: #b6dfc7;
+  --secondary-300: #84c6a0;
+  --secondary-400: #4fa877;
+  --secondary-500: #2e8b5a; /* 4,24:1 — metin için KULLANILMAZ */
+  --secondary-600: #1e7048; /* 6,06:1 */
+  --secondary-700: #17583a; /* 8,42:1 */
+  --secondary-800: #12442e;
+  --secondary-900: #0e3324;
+
+  /* ── accent (logo sarı-turuncu) — beyaz zeminde METİN OLARAK KULLANILMAZ ─ */
+  --accent-50: #fff8eb;
+  --accent-100: #fdebc8;
+  --accent-200: #fad58f;
+  --accent-300: #f6bc55;
+  --accent-400: #f2a42b; /* koyu zeminde odak halkası (6,99:1) */
+  --accent-500: #e08a12;
+  --accent-600: #b86e0c;
+  --accent-700: #8f540d; /* 6,10:1 */
+  --accent-800: #6b3f0e; /* 8,96:1 */
+  --accent-900: #4a2c0b;
+
+  /* ── neutral ──────────────────────────────────────────────────────────── */
+  --neutral-50: #f7f9fb;
+  --neutral-100: #eef2f6;
+  --neutral-200: #e2e8ef;
+  --neutral-300: #cbd4de; /* yalnızca dekoratif çizgi */
+  --neutral-400: #9aa8b7;
+  --neutral-500: #6b7a8c; /* 4,39:1 — yalnızca kenarlık/ikon, METİN DEĞİL */
+  --neutral-600: #4f5d6e; /* 6,72:1 — soluk metin */
+  --neutral-700: #3a4656; /* 9,59:1 */
+  --neutral-800: #253141;
+  --neutral-900: #141c27; /* 17,14:1 — gövde metni */
+
+  /* ── durum ────────────────────────────────────────────────────────────── */
+  --success-50: #ecf7f0;
+  --success-600: #1e7a45;
+  --warning-50: #fff6e5;
+  --warning-700: #9a4a06;
+  --error-50: #fdecea;
+  --error-600: #b42318;
+
+  /* ── SKA (BM resmî renkleri) ──────────────────────────────────────────── */
+  --ska-4: #c5192d;
+  --ska-13: #3f7e44;
+  --ska-17: #19486a;
+
+  /* ── anlamsal ─────────────────────────────────────────────────────────── */
+  --bg: #ffffff;
+  --bg-alt: var(--neutral-50);
+  --surface: #ffffff;
+  --text: var(--neutral-900);
+  --text-2: var(--neutral-700);
+  --text-muted: var(--neutral-600);
+  --link: var(--primary-600);
+  --link-hover: var(--primary-700);
+  --border: var(--neutral-200);
+  --border-strong: var(--neutral-500);
+  --focus: var(--primary-500);
+  --focus-on-dark: var(--accent-400);
+
+  /* ── tipografi ────────────────────────────────────────────────────────── */
+  --font-heading: "Plus Jakarta Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-display: clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem);
+  --fs-h1: clamp(2rem, 1.5rem + 2.2vw, 3rem);
+  --fs-h2: clamp(1.625rem, 1.3rem + 1.4vw, 2.25rem);
+  --fs-h3: clamp(1.25rem, 1.1rem + 0.7vw, 1.5rem);
+  --fs-h4: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);
+  --fs-h5: 1rem;
+  --fs-h6: 0.8125rem;
+  --fs-body: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --fs-small: 0.875rem;
+  --fs-caption: 0.8125rem;
+  --lh-tight: 1.1;
+  --lh-heading: 1.25;
+  --lh-body: 1.65;
+
+  /* ── boşluk (4 px taban) ──────────────────────────────────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+  --section-y: clamp(56px, 4vw + 32px, 104px);
+
+  /* ── layout ───────────────────────────────────────────────────────────── */
+  --container: 1200px;
+  --container-narrow: 720px;
+  --container-wide: 1360px;
+  --gutter: clamp(16px, 4vw, 32px);
+  --measure: 68ch;
+  --header-h: 56px;
+
+  /* ── köşe ─────────────────────────────────────────────────────────────── */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 12px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-full: 9999px;
+
+  /* ── gölge (elevation 0–4) ────────────────────────────────────────────── */
+  --e0: none;
+  --e1: 0 1px 2px rgb(20 28 39 / 0.04), 0 4px 16px -6px rgb(20 28 39 / 0.06);
+  --e2: 0 2px 4px rgb(20 28 39 / 0.04), 0 12px 28px -10px rgb(20 28 39 / 0.12);
+  --e3: 0 4px 8px rgb(20 28 39 / 0.04), 0 24px 48px -16px rgb(20 28 39 / 0.16);
+  --e4: 0 32px 64px -20px rgb(20 28 39 / 0.22);
+  --e-renkli: 0 10px 24px -10px rgb(1 88 164 / 0.55); /* birincil düğme hover */
+  --cam: rgb(255 255 255 / 0.72); /* yarı saydam yüzey (header) */
+
+  /* ── Koyu "su" zemini (giriş bölümü, sayfa başlıkları, footer ile aynı aile) ── */
+  --su-zemin:
+    radial-gradient(60% 90% at 88% -10%, rgb(56 189 248 / 0.38), transparent 62%),
+    radial-gradient(55% 80% at -5% 110%, rgb(52 211 153 / 0.30), transparent 60%),
+    radial-gradient(40% 60% at 55% 120%, rgb(14 165 233 / 0.22), transparent 70%),
+    linear-gradient(135deg, #031c36 0%, #05345f 48%, #075a73 100%);
+  --su-metin: #ffffff;
+  --su-metin-2: #d4e6f7; /* koyu zeminde ≥ 10:1 */
+  --su-metin-soluk: #a9c7e4; /* koyu zeminde ≥ 7:1 */
+  --su-vurgu-1: #7dd3fc;
+  --su-vurgu-2: #6ee7b7;
+
+  /* ── hareket ──────────────────────────────────────────────────────────── */
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 320ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  /* ── dokunma hedefi ───────────────────────────────────────────────────── */
+  --tap: 44px;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 72px;
+  }
+}
+
+/* Dark mode (opsiyonel; <html data-tema="otomatik"> ile etkinleşir) */
+@media (prefers-color-scheme: dark) {
+  :root[data-tema="otomatik"] {
+    --bg: #0e1621;
+    --bg-alt: #121c29;
+    --surface: #162130;
+    --text: var(--neutral-100);
+    --text-2: var(--neutral-300);
+    --text-muted: var(--neutral-400);
+    --link: var(--primary-300);
+    --link-hover: var(--primary-200);
+    --border: #26354a;
+  }
+}

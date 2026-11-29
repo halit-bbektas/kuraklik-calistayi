@@ -1,0 +1,34 @@
+[
+  {
+    "_not": "Geçici PNG (256 px). Resmî SVG istenecek.",
+    "id": "kaeu",
+    "ad": {
+      "tr": "Kırşehir Ahi Evran Üniversitesi",
+      "en": "Kırşehir Ahi Evran University"
+    },
+    "dosya": "/logolar/kaeu.png",
+    "url": "https://www.ahievran.edu.tr",
+    "oran": 1
+  },
+  {
+    "_not": "Geçici PNG (300×120). Resmî SVG ve web adresi istenecek.",
+    "id": "unikop",
+    "ad": {
+      "tr": "KOP Bölgesi Üniversiteler Birliği (UNİKOP)"
+    },
+    "dosya": "/logolar/unikop.png",
+    "url": "[URL]",
+    "oran": 2.5
+  },
+  {
+    "_not": "GEÇİCİ PNG. Resmî dosya TÜBİTAK kaynağından alınacak.",
+    "id": "tubitak",
+    "ad": {
+      "tr": "TÜBİTAK"
+    },
+    "dosya": "/logolar/tubitak.png",
+    "url": "https://tubitak.gov.tr",
+    "oran": 0.75,
+    "kullanimNotu": "2223-B md. 8.5: logo TÜBİTAK internet sayfasındaki şekil ve standartlara uygun kullanılır; renk değiştirilmez."
+  }
+]

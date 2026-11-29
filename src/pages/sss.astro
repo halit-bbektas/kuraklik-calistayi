@@ -1,0 +1,100 @@
+---
+/**
+ * /sss/ — sık sorulan sorular. Yerel <details>/<summary>: klavye ve ekran
+ * okuyucuyla ek kod olmadan çalışır. #sss-id ile gelinirse ilgili soru açılır.
+ * Cevabı henüz yer tutucu olan soru gösterilmez.
+ */
+import Temel from "../layouts/Temel.astro";
+import SayfaBasi from "../components/SayfaBasi.astro";
+import Icon from "../components/Icon.astro";
+import { veriyiAl } from "../veri/yukle";
+import { yol } from "../veri/gezinme";
+import { SSS_KATEGORI, sssListesi } from "../veri/icerik-bilgi";
+import { m, mdLite } from "../veri/yardimci";
+import type { SssT } from "../veri/semalar";
+
+const v = veriyiAl();
+const sorular = sssListesi(v);
+const taban = import.meta.env.BASE_URL.replace(/\/$/, "");
+const gruplar = (Object.keys(SSS_KATEGORI) as SssT["kategori"][])
+  .map((k) => ({ kategori: k, sorular: sorular.filter((s) => s.kategori === k) }))
+  .filter((g) => g.sorular.length);
+---
+
+<Temel baslik="Sık sorulan sorular" aciklama="Başvuru, program ve katılım belgesi hakkında sık sorulan sorular.">
+  <SayfaBasi baslik="Sık sorulan sorular" aciklama="Aradığınız cevabı bulamazsanız düzenleme ekibine yazabilirsiniz." />
+  <div class="container-dar sss">
+    {
+      gruplar.length ? (
+        gruplar.map((g) => (
+          <section class="grup" aria-labelledby={`k-${g.kategori}`}>
+            <h2 id={`k-${g.kategori}`}>{SSS_KATEGORI[g.kategori]}</h2>
+            {g.sorular.map((s) => (
+              <details class="soru" id={`sss-${s.id}`} data-sss>
+                <summary>
+                  <span>{m(s.soru)}</span>
+                  <Icon ad="chevron-down" boyut={20} class="soru__ok" />
+                </summary>
+                <div class="soru__cevap" set:html={mdLite(m(s.cevap), 3, taban)} />
+              </details>
+            ))}
+          </section>
+        ))
+      ) : (
+        <p class="bos">Sık sorulan sorular yakında eklenecek.</p>
+      )
+    }
+    <p class="iletisim">
+      Sorunuz burada yok mu? <a href={yol("/iletisim/")}>İletişim</a> sayfasından bize ulaşın.
+    </p>
+  </div>
+</Temel>
+
+<script>
+  // #sss-id ile gelinirse ilgili soruyu aç ve göster
+  const ac = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const d = id ? document.getElementById(id) : null;
+    if (d instanceof HTMLDetailsElement) {
+      d.open = true;
+      d.querySelector("summary")?.focus();
+    }
+  };
+  ac();
+  window.addEventListener("hashchange", ac);
+</script>
+
+<style>
+  .sss { padding-block: var(--space-10) var(--section-y); }
+  .grup + .grup { margin-top: var(--space-12); }
+  .grup h2 { font-size: var(--fs-h3); margin-bottom: var(--space-4); }
+  .soru {
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    scroll-margin-top: calc(var(--header-h) + 24px);
+  }
+  .soru + .soru { margin-top: var(--space-3); }
+  .soru summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 56px;
+    padding: var(--space-3) var(--space-5);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    border-radius: var(--r-md);
+  }
+  .soru summary::-webkit-details-marker { display: none; }
+  @media (hover: hover) {
+    .soru summary:hover { background: var(--bg-alt); }
+  }
+  .soru :global(.soru__ok) { flex: none; color: var(--primary-600); transition: transform var(--dur-2) var(--ease-standard); }
+  .soru[open] :global(.soru__ok) { transform: rotate(180deg); }
+  .soru__cevap { padding: 0 var(--space-5) var(--space-4); color: var(--text-2); }
+  .soru__cevap :global(p:last-child) { margin-bottom: 0; }
+  .bos { padding: var(--space-5); border: 1px dashed var(--border-strong); border-radius: var(--r-lg); background: var(--bg-alt); color: var(--text-2); }
+  .iletisim { margin-top: var(--space-12); color: var(--text-2); }
+</style>

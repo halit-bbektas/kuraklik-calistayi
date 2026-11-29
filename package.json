@@ -1,0 +1,42 @@
+{
+  "name": "kaeu-calistay",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "KAEÜ Çevresel Sürdürülebilirlik ve Öğrenci Katılımı Çalıştayı – statik site (Astro + JSON)",
+  "scripts": {
+    "dev": "astro dev",
+    "dogrula": "tsx scripts/dogrula.ts",
+    "dogrula:yayin": "tsx scripts/dogrula.ts --yayin",
+    "dogrula:tubitak": "tsx scripts/dogrula.ts --tubitak",
+    "sema-uret": "tsx scripts/sema-uret.ts",
+    "fontlar": "tsx scripts/fontlari-hazirla.ts",
+    "prebuild": "tsx scripts/dogrula.ts",
+    "build": "astro build",
+    "build:yayin": "tsx scripts/dogrula.ts --yayin && astro build && tsx scripts/sunucu-dosyalari.ts",
+    "preview": "astro preview",
+    "test:arayuz": "tsx tests/arayuz.ts",
+    "postbuild": "tsx scripts/sunucu-dosyalari.ts",
+    "doku": "tsx scripts/doku-uret.ts",
+    "pdf": "npm run build && tsx scripts/pdf-uret.ts && npm run build",
+    "yeni-yil": "tsx scripts/yeni-yil.ts",
+    "sema-kontrol": "tsx scripts/sema-uret.ts --kontrol",
+    "test:tip": "astro sync && tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.6",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
+    "astro": "^7.4.13",
+    "lucide-static": "^1.79.0",
+    "simple-icons": "^16.38.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.65.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

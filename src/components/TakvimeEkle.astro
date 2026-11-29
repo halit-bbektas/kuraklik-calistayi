@@ -1,0 +1,48 @@
+---
+/**
+ * "Takvime ekle": statik .ics dosyası + Google Takvim linki (derlemede üretilir, JS gerekmez).
+ * Tarih belli değilse hiçbir şey üretmez.
+ */
+import Icon from "./Icon.astro";
+import type { TakvimOlayi } from "../veri/takvim";
+import { googleTakvimUrl } from "../veri/takvim";
+
+interface Props {
+  olay: TakvimOlayi | null;
+  icsHref: string;
+  koyu?: boolean;
+}
+const { olay, icsHref, koyu = false } = Astro.props;
+---
+
+{
+  olay && (
+    <div class:list={["takvim", { "takvim--koyu": koyu }]}>
+      <a class="takvim__link" href={icsHref}>
+        <Icon ad="calendar-plus" boyut={20} />
+        Takvime ekle
+      </a>
+      <a class="takvim__link" href={googleTakvimUrl(olay)} target="_blank" rel="noopener noreferrer">
+        <Icon ad="external-link" boyut={20} />
+        Google Takvim
+        <span class="sr-only">(yeni sekmede açılır)</span>
+      </a>
+    </div>
+  )
+}
+
+<style>
+  .takvim {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+  }
+  .takvim__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap);
+    font-weight: 600;
+    font-size: var(--fs-small);
+  }
+</style>

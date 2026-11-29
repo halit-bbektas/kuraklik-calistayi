@@ -1,0 +1,56 @@
+---
+/**
+ * Lucide ikonu (derlemede satır içi SVG olarak gömülür; çalışma zamanında JS yok).
+ * Kurallar: renk currentColor · 16 px'te çizgi 2, daha büyüklerde 1,75 ·
+ * dekoratifse aria-hidden · yalnızca ikondan oluşan düğmede `etiket` verilir.
+ */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+interface Props {
+  ad: string;
+  boyut?: 16 | 20 | 24 | 32 | 40;
+  etiket?: string;
+  class?: string;
+}
+const { ad, boyut = 20, etiket, class: sinif } = Astro.props;
+
+const yolu = join(process.cwd(), "node_modules/lucide-static/icons", `${ad}.svg`);
+let ic: string;
+try {
+  ic = readFileSync(yolu, "utf8")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/^[\s\S]*?<svg[^>]*>/, "")
+    .replace(/<\/svg>\s*$/, "")
+    .trim();
+} catch {
+  throw new Error(`Icon: "${ad}" adlı Lucide ikonu bulunamadı (node_modules/lucide-static/icons/${ad}.svg)`);
+}
+const cizgi = boyut <= 16 ? 2 : 1.75;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width={boyut}
+  height={boyut}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={cizgi}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class:list={["ikon", sinif]}
+  aria-hidden={etiket ? undefined : "true"}
+  role={etiket ? "img" : undefined}
+  aria-label={etiket}
+  focusable="false"
+  set:html={ic}
+/>
+
+<style>
+  .ikon {
+    flex: none;
+    display: inline-block;
+    vertical-align: middle;
+  }
+</style>

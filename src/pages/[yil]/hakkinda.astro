@@ -1,0 +1,181 @@
+---
+/**
+ * /<yıl>/hakkinda/ — konu, amaç, kapsam (2223-B md. 4.1.7), alt temalar, SKA, çerçeve,
+ * destek kutusu (yalnızca destek kesinleşmişse), düzenleyenler ve serinin diğer yılları.
+ */
+import type { GetStaticPaths } from "astro";
+import Temel from "../../layouts/Temel.astro";
+import SayfaBasi from "../../components/SayfaBasi.astro";
+import SkaRozeti from "../../components/SkaRozeti.astro";
+import Icon from "../../components/Icon.astro";
+import { veriyiAl } from "../../veri/yukle";
+import { yol } from "../../veri/gezinme";
+import { bilinen, m } from "../../veri/yardimci";
+
+export const getStaticPaths = (() =>
+  Object.keys(veriyiAl().yillar).map((yil) => ({ params: { yil } }))) satisfies GetStaticPaths;
+
+const v = veriyiAl();
+const yil = Number(Astro.params.yil);
+const e = v.yillar[yil].etkinlik;
+const bloklar = [
+  { id: "konu", baslik: "Konu", metin: bilinen(e.ozet) },
+  { id: "amac", baslik: "Amaç", metin: bilinen(e.amac) },
+  { id: "kapsam", baslik: "Kapsam", metin: bilinen(e.kapsam) },
+];
+const temalar = e.altTemalar.map((t) => ({ ...t, baslikM: bilinen(t.baslik), aciklamaM: bilinen(t.aciklama) })).filter((t) => t.baslikM);
+const logolar = new Map(v.logolar.map((l) => [l.id, l]));
+const ROL = { katki: "Katkı veren", destekleyen: "Destekleyen" } as const;
+const paydasVar = e.paydaslar.some((p) => p.rol !== "duzenleyen");
+const ibare = e.destek ? bilinen(e.destek.ibare) : null;
+const digerYillar = Object.keys(v.yillar).map(Number).filter((y) => y !== yil).sort((a, b) => b - a);
+---
+
+<Temel baslik="Çalıştay hakkında" yil={yil} aciklama={bilinen(e.ozet) ?? m(e.ad)}>
+  <SayfaBasi baslik="Çalıştay hakkında" ustSatir={`${e.sira ? `${e.sira}. ` : ""}Çalıştay · ${yil}`} aciklama={m(e.ad)} yil={yil} guncelHref={yol(`/${v.site.aktifYil}/hakkinda/`)} />
+  <div class="container hakkinda">
+    <div class="hakkinda__izgara">
+      <div class="hakkinda__ana">
+        {
+          bloklar.map((b) => (
+            <section aria-labelledby={b.id} class="blok">
+              <h2 id={b.id}>{b.baslik}</h2>
+              {b.metin ? <p>{b.metin}</p> : <p class="soluk">{b.baslik} metni yakında açıklanacak.</p>}
+            </section>
+          ))
+        }
+        {
+          temalar.length > 0 && (
+            <section aria-labelledby="temalar" class="blok">
+              <h2 id="temalar">Tematik alanlar</h2>
+              <ul class="temalar">
+                {temalar.map((t) => (
+                  <li>
+                    {t.ikon && <Icon ad={t.ikon} boyut={24} />}
+                    <span>
+                      <strong>{t.baslikM}</strong>
+                      {t.aciklamaM && <span class="soluk"> — {t.aciklamaM}</span>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+      </div>
+
+      <aside class="hakkinda__yan" aria-label="Çerçeve ve destek">
+        {
+          e.ska.length > 0 && (
+            <section aria-labelledby="ska" class="kutu">
+              <h2 id="ska">Sürdürülebilir Kalkınma Amaçları</h2>
+              <ul class="ska-liste">
+                {e.ska.map((n) => (
+                  <li>
+                    <SkaRozeti no={n} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        {
+          e.cerceve.length > 0 && (
+            <section aria-labelledby="cerceve" class="kutu">
+              <h2 id="cerceve">Dayanak ve çerçeve</h2>
+              <ul class="cerceve">
+                {e.cerceve.map((c) => (
+                  <li>
+                    {c.url ? (
+                      <a href={c.url} target="_blank" rel="noopener noreferrer">
+                        {m(c.ad)}
+                        <span class="sr-only"> (yeni sekmede açılır)</span>
+                      </a>
+                    ) : (
+                      m(c.ad)
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        {
+          ibare && (
+            <section aria-labelledby="destek" class="kutu kutu--destek">
+              <h2 id="destek">Destek</h2>
+              <p>{ibare}</p>
+              {e.destek?.projeNo && <p class="soluk">Proje no: {e.destek.projeNo}</p>}
+            </section>
+          )
+        }
+        {paydasVar && (
+        <section aria-labelledby="paydaslar-baslik" class="kutu">
+          <h2 id="paydaslar-baslik">Paydaşlar</h2>
+          <dl class="paydaslar">
+            {
+              (["katki", "destekleyen"] as const).map((rol) => {
+                const ogeler = e.paydaslar.filter((p) => p.rol === rol);
+                return (
+                  ogeler.length > 0 && (
+                    <div>
+                      <dt>{ROL[rol]}</dt>
+                      {ogeler.map((p) => (
+                        <dd>
+                          {m(logolar.get(p.logoId)?.ad)}
+                          {bilinen(p.aciklama) && <span class="soluk"> · {bilinen(p.aciklama)}</span>}
+                        </dd>
+                      ))}
+                    </div>
+                  )
+                );
+              })
+            }
+          </dl>
+        </section>
+        )}
+        {
+          digerYillar.length > 0 && (
+            <section aria-labelledby="seri" class="kutu">
+              <h2 id="seri">Serinin diğer çalıştayları</h2>
+              <ul class="cerceve">
+                {digerYillar.map((y) => (
+                  <li>
+                    <a href={yol(`/${y}/hakkinda/`)}>
+                      {y} — {v.yillar[y].etkinlik.sira ? `${v.yillar[y].etkinlik.sira}. ` : ""}Çalıştay
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+      </aside>
+    </div>
+  </div>
+</Temel>
+
+<style>
+  .hakkinda { padding-block: var(--space-10) var(--section-y); }
+  .hakkinda__izgara { display: grid; gap: var(--space-10); }
+  @media (min-width: 1024px) {
+    .hakkinda__izgara { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: var(--space-12); align-items: start; }
+  }
+  .blok + .blok { margin-top: var(--space-10); }
+  .blok h2 { font-size: var(--fs-h3); }
+  .blok p { max-width: var(--measure); color: var(--text-2); }
+  .soluk { color: var(--text-muted); }
+  .temalar { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+  .temalar li { display: flex; gap: var(--space-3); align-items: flex-start; }
+  .temalar :global(.ikon) { color: var(--secondary-700); flex: none; }
+  .hakkinda__yan { display: grid; gap: var(--space-5); }
+  .kutu { padding: var(--space-5); border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--bg-alt); }
+  .kutu h2 { font-size: var(--fs-h5); font-family: var(--font-body); margin-bottom: var(--space-3); }
+  .kutu--destek { background: var(--primary-50); border-color: var(--primary-100); }
+  .ska-liste, .cerceve { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+  .cerceve li { font-size: var(--fs-small); }
+  .cerceve a { display: inline-flex; min-height: 32px; align-items: center; }
+  .paydaslar { margin: 0; display: grid; gap: var(--space-3); }
+  .paydaslar dt { font-size: var(--fs-caption); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+  .paydaslar dd { margin: var(--space-1) 0 0; font-size: var(--fs-small); }
+</style>

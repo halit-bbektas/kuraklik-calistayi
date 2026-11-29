@@ -1,0 +1,56 @@
+---
+/**
+ * Mobil sabit "Başvur" çubuğu: yalnızca < 768 px ve başvuru açıkken görünür.
+ * Başvuru BİLGİ sayfasına götürür (önce koşullar, sonra form). Başvuru sayfasının kendisinde üretilmez.
+ */
+import Icon from "./Icon.astro";
+import { aktifYil } from "../veri/yukle";
+import { yol } from "../veri/gezinme";
+import { gunAyYaz } from "../veri/yardimci";
+
+const { etkinlik: e, yil } = aktifYil();
+const kapanis = e.basvuru.kapanis;
+---
+
+<aside class="sabit-cta" aria-label="Başvuru hatırlatması" data-goster="basvuruAcik sonGunler" data-sabit-cta>
+  <p class="sabit-cta__metin">
+    <span data-goster="basvuruAcik">Başvurular açık</span><span data-goster="sonGunler">Son günler</span>{
+      kapanis && <span class="sabit-cta__tarih"> · son gün {gunAyYaz(kapanis)}</span>
+    }
+  </p>
+  <a class="buton buton--birincil sabit-cta__dugme" href={yol(`/${yil}/basvuru/`)}>
+    Başvur <Icon ad="arrow-right" />
+  </a>
+</aside>
+
+<style>
+  .sabit-cta {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40; /* header (50) ve mobil menünün altında */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--gutter) calc(var(--space-2) + env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -6px 16px -8px rgb(20 28 39 / 0.18);
+  }
+  .sabit-cta__metin { margin: 0; font-size: var(--fs-small); font-weight: 600; line-height: 1.3; }
+  .sabit-cta__tarih { font-weight: 500; color: var(--text-2); }
+  .sabit-cta__dugme { flex: none; min-height: 48px; }
+  @media (min-width: 768px) {
+    .sabit-cta { display: none !important; }
+  }
+  /* Çubuk görünürken sayfanın sonu altında kalmasın */
+  @media (max-width: 767px) {
+    :global(html[data-asama="basvuruAcik"] body:has([data-sabit-cta])),
+    :global(html[data-asama="sonGunler"] body:has([data-sabit-cta])) {
+      padding-bottom: calc(72px + env(safe-area-inset-bottom));
+    }
+  }
+  :global(html.menu-acik) .sabit-cta { display: none !important; }
+</style>

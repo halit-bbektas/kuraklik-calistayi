@@ -1,0 +1,100 @@
+{
+  "title": "kurullar.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "ad": {
+        "type": "object",
+        "properties": {
+          "tr": {
+            "type": "string",
+            "minLength": 1
+          },
+          "en": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "tr"
+        ],
+        "additionalProperties": false
+      },
+      "aciklama": {
+        "type": "object",
+        "properties": {
+          "tr": {
+            "type": "string",
+            "minLength": 1
+          },
+          "en": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "tr"
+        ],
+        "additionalProperties": false
+      },
+      "sira": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+      },
+      "siralama": {
+        "default": "unvan-soyad",
+        "type": "string",
+        "enum": [
+          "unvan-soyad",
+          "elle"
+        ]
+      },
+      "uyeler": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "kisiId": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            },
+            "rol": {
+              "default": "uye",
+              "type": "string",
+              "enum": [
+                "baskan",
+                "baskan-yardimcisi",
+                "sekreter",
+                "uye"
+              ]
+            },
+            "_not": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kisiId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "_not": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "ad",
+      "sira",
+      "uyeler"
+    ],
+    "additionalProperties": false
+  }
+}

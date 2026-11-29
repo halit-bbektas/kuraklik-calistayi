@@ -1,0 +1,44 @@
+{
+  "_not": "Alan adı belli olunca yalnızca alanAdi değiştirilir (sonunda / olmadan). Canonical, OG, sitemap ve robots buradan üretilir.",
+  "alanAdi": "https://[ALAN_ADI]",
+  "tabanYol": "/",
+  "siteAdi": {
+    "tr": "Kuraklık ve Sürdürülebilir Su Yönetimi Öğrenci Çalıştayı"
+  },
+  "kisaAd": {
+    "tr": "Kuraklık ve Su Yönetimi Öğrenci Çalıştayı"
+  },
+  "aktifYil": 2026,
+  "diller": [
+    "tr"
+  ],
+  "kurum": {
+    "ad": {
+      "tr": "Kırşehir Ahi Evran Üniversitesi",
+      "en": "Kırşehir Ahi Evran University"
+    },
+    "url": "https://www.ahievran.edu.tr"
+  },
+  "iletisim": {
+    "eposta": "oznur.akgis@ahievran.edu.tr",
+    "adres": {
+      "tr": "[ADRES]"
+    },
+    "sorumlular": []
+  },
+  "sosyal": [
+    {
+      "ag": "instagram",
+      "url": "https://www.instagram.com/ahievranedutr"
+    },
+    {
+      "ag": "x",
+      "url": "https://x.com/ahievranedutr"
+    },
+    {
+      "ag": "facebook",
+      "url": "https://www.facebook.com/ahievranedutr"
+    }
+  ],
+  "etiket": "[#ÖzgünEtiket]"
+}

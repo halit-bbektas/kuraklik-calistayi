@@ -1,0 +1,344 @@
+---
+/**
+ * /<yıl>/konusmacilar/ — konuşmacılar
+ * - Liste programdan türetilir (konuşmacı + moderatör) + kisiler.json → davetli: true
+ * - Kart = link (#kisi-id). JS yoksa sayfadaki biyografiye atlar; JS varsa <dialog> açılır.
+ * - Biyografiler HTML'de hazırdır (arama motoru ve ekran okuyucu için)
+ * - Program sayfasındaki konuşmacı adları buraya (#kisi-id) bağlanır ve pencereyi doğrudan açar
+ */
+import type { GetStaticPaths } from "astro";
+import Temel from "../../layouts/Temel.astro";
+import SayfaBasi from "../../components/SayfaBasi.astro";
+import Avatar from "../../components/Avatar.astro";
+import KisiLinkleri from "../../components/KisiLinkleri.astro";
+import Icon from "../../components/Icon.astro";
+import BosDurum from "../../components/BosDurum.astro";
+import { veriyiAl } from "../../veri/yukle";
+import { yol } from "../../veri/gezinme";
+import { konusmacilariTuret, rolOzeti } from "../../veri/konusmaci-bilgi";
+import { oturumSaati } from "../../veri/program-bilgi";
+import type { OturumT } from "../../veri/semalar";
+import { bilinen, gorunenAd, gunAyYaz, m, saatYaz } from "../../veri/yardimci";
+
+export const getStaticPaths = (() =>
+  Object.keys(veriyiAl().yillar).map((yil) => ({ params: { yil } }))) satisfies GetStaticPaths;
+
+const v = veriyiAl();
+const yil = Number(Astro.params.yil);
+const y = v.yillar[yil];
+const e = y.etkinlik;
+const konusmacilar = konusmacilariTuret(y);
+const salonlar = new Map(y.program.salonlar.map((s) => [s.id, m(s.ad)]));
+// Konuşmacısı henüz atanmamış konuşma/panel oturumları (boş durumda programdan gösterilir)
+const bekleyenOturumlar = y.program.oturumlar.filter(
+  (o) => (o.tur === "oturum" || o.tur === "panel") && o.konusmacilar.length === 0 && /konuşmacı|panel/i.test(m(o.baslik)),
+);
+
+/** "I. Oturum: Başlık" → "I. Oturum" (kısa etiket) */
+const kisalt = (o: OturumT) => m(o.baslik).split(/[:–]/)[0].trim();
+const paragraflar = (s: string | null) => (s ? s.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean) : []);
+---
+
+<Temel baslik="Konuşmacılar" yil={yil} aciklama={`${m(e.kisaAd)} konuşmacıları ve moderatörleri.`}>
+  <SayfaBasi
+    baslik="Konuşmacılar"
+    ustSatir={`${e.sira ? `${e.sira}. ` : ""}Çalıştay · ${yil}`}
+    aciklama={konusmacilar.length ? "Ayrıntılar için konuşmacının kartını seçin." : undefined}
+    yil={yil}
+    guncelHref={yol(`/${v.site.aktifYil}/konusmacilar/`)}
+  />
+
+  <div class="container konusmacilar">
+    {
+      konusmacilar.length ? (
+        <>
+          <ul class="izgara">
+            {konusmacilar.map((k) => (
+              <li>
+                <a class="kart" href={`#${k.kisi.id}`} data-modal-ac={k.kisi.id} aria-haspopup="dialog">
+                  <Avatar kisi={k.kisi} yil={yil} boyut={96} />
+                  <span class="kart__ad">{gorunenAd(k.kisi)}</span>
+                  {bilinen(k.kisi.kurum) && <span class="kart__kurum">{bilinen(k.kisi.kurum)}</span>}
+                  <span class="kart__rol">{rolOzeti(k, kisalt)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <section class="detaylar" aria-labelledby="detay-baslik" data-detaylar>
+            <h2 id="detay-baslik">Konuşmacı bilgileri</h2>
+            {konusmacilar.map((k) => {
+              const kurum = bilinen(k.kisi.kurum);
+              const bolum = bilinen(k.kisi.bolum) ?? bilinen(k.kisi.birim);
+              const bio = paragraflar(bilinen(k.kisi.biyografi));
+              return (
+                <article id={k.kisi.id} class="detay" data-detay aria-labelledby={`${k.kisi.id}-ad`}>
+                  <div class="detay__ust">
+                    <Avatar kisi={k.kisi} yil={yil} boyut={96} />
+                    <div class="detay__kimlik">
+                      {k.davetli && <p class="detay__rozet">Davetli konuşmacı</p>}
+                      <h3 id={`${k.kisi.id}-ad`} class="detay__ad">
+                        {gorunenAd(k.kisi)}
+                      </h3>
+                      {kurum && <p class="detay__kurum">{kurum}</p>}
+                      {bolum && <p class="detay__bolum">{bolum}</p>}
+                    </div>
+                    <button type="button" class="detay__kapat" data-modal-kapat aria-label="Pencereyi kapat" hidden>
+                      <Icon ad="x" boyut={24} />
+                    </button>
+                  </div>
+                  {bio.length > 0 && (
+                    <div class="detay__bio">
+                      {bio.map((p) => (
+                        <p>{p}</p>
+                      ))}
+                    </div>
+                  )}
+                  {k.roller.length > 0 && (
+                    <>
+                      <h4 class="detay__alt-baslik">Programdaki yeri</h4>
+                      <ul class="detay__roller">
+                        {k.roller.map((r) => (
+                          <li>
+                            <span class:list={["rol", `rol--${r.tur}`]}>{r.tur === "konusmaci" ? "Konuşmacı" : "Moderatör"}</span>
+                            <a href={yol(`/${yil}/program/#${r.oturum.id}`)}>{m(r.oturum.baslik)}</a>
+                            <span class="detay__zaman">
+                              <Icon ad="clock" boyut={16} />
+                              {gunAyYaz(r.oturum.baslangic)}, {oturumSaati(r.oturum)}
+                              {r.oturum.salonId && salonlar.get(r.oturum.salonId) && <> · {salonlar.get(r.oturum.salonId)}</>}
+                            </span>
+                            {r.konu && <span class="detay__konu">Konu: {r.konu}</span>}
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                  <KisiLinkleri kisi={k.kisi} />
+                </article>
+              );
+            })}
+          </section>
+        </>
+      ) : (
+        <>
+          <BosDurum ikon="mic" baslik="Konuşmacılar yakında açıklanacak">
+            <p>Davetli konuşmacılar ve oturum moderatörleri kesinleştiğinde bu sayfada yer alacak.</p>
+          </BosDurum>
+          {bekleyenOturumlar.length > 0 && (
+            <section class="bekleyen" aria-labelledby="bekleyen-baslik">
+              <h2 id="bekleyen-baslik" class="bekleyen__baslik">Programdaki konuşma oturumları</h2>
+              <ul class="bekleyen__liste">
+                {bekleyenOturumlar.map((o) => (
+                  <li>
+                    <a class="bekleyen__kart" href={yol(`/${yil}/program/#${o.id}`)}>
+                      <span class="bekleyen__ikon" aria-hidden="true">
+                        <Icon ad="presentation" boyut={20} />
+                      </span>
+                      <span class="bekleyen__metin">
+                        <span class="bekleyen__ad">{m(o.baslik)}</span>
+                        <span class="bekleyen__zaman">
+                          {gunAyYaz(o.baslangic)} · {oturumSaati(o)}
+                        </span>
+                      </span>
+                      <Icon ad="arrow-right" boyut={20} class="bekleyen__ok" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
+      )
+    }
+  </div>
+</Temel>
+
+<script>
+  import "../../scripts/konusmacilar";
+</script>
+
+<style>
+  .konusmacilar { padding-block: var(--space-10) var(--section-y); }
+  .bekleyen { margin-top: var(--space-10); }
+  .bekleyen__baslik { font-size: var(--fs-h4); margin-bottom: var(--space-4); }
+  .bekleyen__liste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+  @media (min-width: 768px) {
+    .bekleyen__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .bekleyen__kart {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 72px;
+    padding: var(--space-4) var(--space-5);
+    color: var(--text);
+    text-decoration: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--e1);
+    transition: transform var(--dur-3) var(--ease-standard), box-shadow var(--dur-3) var(--ease-standard), border-color var(--dur-2) var(--ease-standard);
+  }
+  @media (hover: hover) {
+    .bekleyen__kart:hover { transform: translateY(-2px); box-shadow: var(--e2); border-color: var(--primary-200); color: var(--text); }
+  }
+  .bekleyen__ikon { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--primary-50); color: var(--primary-600); }
+  .bekleyen__metin { display: grid; gap: 2px; flex: 1; min-width: 0; }
+  .bekleyen__ad { font-family: var(--font-heading); font-weight: 700; }
+  .bekleyen__zaman { font-size: var(--fs-small); color: var(--text-2); }
+  .bekleyen :global(.bekleyen__ok) { flex: none; color: var(--primary-600); transition: transform var(--dur-3) var(--ease-standard); }
+  @media (hover: hover) {
+    .bekleyen__kart:hover :global(.bekleyen__ok) { transform: translateX(3px); }
+  }
+  /* Telefonda yatay kart (avatar solda), 600 px üstünde ortalı kart ızgarası */
+  .izgara {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 600px) {
+    .izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+  }
+  @media (min-width: 1024px) {
+    .izgara { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .kart {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "foto ad" "foto kurum" "foto rol";
+    align-items: center;
+    column-gap: var(--space-4);
+    row-gap: 2px;
+    height: 100%;
+    min-height: var(--tap);
+    padding: var(--space-4);
+    text-decoration: none;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--e1);
+    transition: transform var(--dur-3) var(--ease-standard), box-shadow var(--dur-3) var(--ease-standard), border-color var(--dur-2) var(--ease-standard);
+  }
+  .kart :global(.avatar) { grid-area: foto; width: 64px; height: 64px; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--primary-200); }
+  .kart__ad { grid-area: ad; }
+  .kart__kurum { grid-area: kurum; }
+  .kart__rol { grid-area: rol; justify-self: start; }
+  @media (min-width: 600px) {
+    .kart {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "foto" "ad" "kurum" "rol";
+      justify-items: center;
+      row-gap: var(--space-2);
+      padding: var(--space-6) var(--space-4);
+      text-align: center;
+      border-radius: var(--r-xl);
+    }
+    .kart :global(.avatar) { width: 96px; height: 96px; margin-bottom: var(--space-2); }
+    .kart__rol { justify-self: center; margin-top: auto; }
+  }
+  @media (hover: hover) {
+    .kart:hover { transform: translateY(-3px); box-shadow: var(--e2); border-color: var(--primary-200); color: var(--text); }
+    .kart:hover .kart__ad { text-decoration: underline; text-underline-offset: 3px; }
+  }
+  .kart__ad { font-family: var(--font-heading); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .kart__kurum { font-size: var(--fs-small); color: var(--text-2); }
+  .kart__rol {
+    padding: 2px var(--space-3);
+    border-radius: var(--r-full);
+    background: var(--primary-50);
+    color: var(--primary-700);
+    font-size: var(--fs-caption);
+    font-weight: 600;
+  }
+
+  /* Ayrıntılar: JS yokken sayfada görünür; JS varsa her biri <dialog> içine taşınır */
+  .detaylar { margin-top: var(--space-16); }
+  .detaylar[hidden] { display: none; }
+  .detay {
+    padding: var(--space-6) 0;
+    border-top: 1px solid var(--border);
+    scroll-margin-top: calc(var(--header-h) + 24px);
+  }
+  .detay__ust { display: flex; gap: var(--space-5); align-items: flex-start; }
+  .detay__kimlik { display: grid; gap: var(--space-1); flex: 1; min-width: 0; }
+  .detay__rozet {
+    justify-self: start;
+    margin: 0;
+    padding: 2px var(--space-2);
+    border-radius: var(--r-xs);
+    background: var(--secondary-50);
+    color: var(--secondary-700);
+    font-size: var(--fs-caption);
+    font-weight: 600;
+  }
+  .detay__ad { margin: 0; font-size: var(--fs-h3); }
+  .detay__kurum { margin: 0; color: var(--text-2); }
+  .detay__bolum { margin: 0; font-size: var(--fs-small); color: var(--text-muted); }
+  .detay__kapat {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0 0;
+    border: 0;
+    border-radius: var(--r-full);
+    background: var(--neutral-100);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .detay__kapat[hidden] { display: none; }
+  @media (hover: hover) {
+    .detay__kapat:hover { background: var(--neutral-200); }
+  }
+  .detay__bio { margin-top: var(--space-5); color: var(--text-2); }
+  .detay__bio p { max-width: var(--measure); }
+  .detay__alt-baslik { margin: var(--space-6) 0 var(--space-3); font-size: var(--fs-h6); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+  .detay__roller { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+  .detay__roller li { display: grid; gap: var(--space-1); justify-items: start; }
+  .detay__roller a { font-weight: 600; }
+  .rol { padding: 2px var(--space-2); border-radius: var(--r-xs); font-size: var(--fs-caption); font-weight: 600; background: var(--primary-50); color: var(--primary-700); }
+  .rol--moderator { background: var(--accent-100); color: var(--accent-800); }
+  .detay__zaman { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-small); color: var(--text-muted); }
+  .detay__konu { font-size: var(--fs-small); color: var(--text-2); }
+
+  /* Pencere (JS ile oluşturulur → global) */
+  :global(.konusmaci-dialog) {
+    width: min(100% - 2 * var(--space-4), 680px);
+    max-height: min(88vh, 900px);
+    margin: auto;
+    padding: var(--space-8);
+    border: 0;
+    border-radius: var(--r-xl);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--e4);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  :global(.konusmaci-dialog::backdrop) { background: rgb(8 42 77 / 0.55); }
+  :global(.konusmaci-dialog .detay) { padding: 0; border: 0; }
+  :global(.konusmaci-dialog[open]) { animation: pencere-ac var(--dur-3) var(--ease-out); }
+  :global(html:has(.konusmaci-dialog[open])) { overflow: hidden; }
+  @keyframes pencere-ac {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (max-width: 639px) {
+    /* Mobil: tam ekran sayfa */
+    :global(.konusmaci-dialog) {
+      width: 100%;
+      max-width: none;
+      height: 100dvh;
+      max-height: none;
+      margin: 0;
+      padding: var(--space-6) var(--gutter);
+      border-radius: 0;
+    }
+  }
+
+</style>

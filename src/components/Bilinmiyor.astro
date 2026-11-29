@@ -1,0 +1,20 @@
+---
+/**
+ * Bilinmeyen bilgi metni. Etkinlik öncesinde "… yakında açıklanacak", etkinlik bittikten sonra "… belirtilmemiş" der.
+ * İki metin de derlemede üretilir; görünen, aşamaya göre CSS ile seçilir.
+ */
+interface Props {
+  onEk?: string; // "Saat" → "Saat yakında açıklanacak" / "Saat belirtilmemiş"
+}
+const { onEk } = Astro.props;
+const ONCE = "yakinda basvuruAcik sonGunler kontenjanDoldu basvuruKapandi etkinlikGunu";
+---
+
+<span class="bilinmiyor" data-goster={ONCE}>{onEk ? `${onEk} yakında açıklanacak` : "Yakında açıklanacak"}</span><span
+  class="bilinmiyor"
+  data-goster="arsiv">{onEk ? `${onEk} belirtilmemiş` : "Belirtilmemiş"}</span
+>
+
+<style>
+  .bilinmiyor { color: var(--text-muted); font-weight: 500; }
+</style>

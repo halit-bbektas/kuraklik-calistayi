@@ -1,0 +1,231 @@
+---
+/**
+ * /<yıl>/kurullar/ — Düzenleme ve Bilim kurulları (2223-B md. 4.1.7) + ileride eklenecek kurullar.
+ * - Kurullar kurullar.json → sira'ya göre; üyeler rol → unvan → soyad (Türkçe) sıralı
+ * - Arama (Türkçe karakter duyarsız) ve kurum/bölüm filtresi (JS ile görünür; JS yoksa liste tam)
+ * - Kurulda üye yoksa "yakında açıklanacak"; önceki yılın kurullarına link
+ */
+import type { GetStaticPaths } from "astro";
+import Temel from "../../layouts/Temel.astro";
+import SayfaBasi from "../../components/SayfaBasi.astro";
+import KisiKarti from "../../components/KisiKarti.astro";
+import Icon from "../../components/Icon.astro";
+import BosDurum from "../../components/BosDurum.astro";
+import { veriyiAl } from "../../veri/yukle";
+import { yol } from "../../veri/gezinme";
+import { bilinen, m, TR, uyeleriSirala } from "../../veri/yardimci";
+
+export const getStaticPaths = (() =>
+  Object.keys(veriyiAl().yillar).map((yil) => ({ params: { yil } }))) satisfies GetStaticPaths;
+
+const v = veriyiAl();
+const yil = Number(Astro.params.yil);
+const { etkinlik: e, kurullar: kurulListesi, kisiler: kisiListesi } = v.yillar[yil];
+const kisiler = new Map(kisiListesi.map((k) => [k.id, k]));
+const kurullar = [...kurulListesi]
+  .sort((a, b) => a.sira - b.sira)
+  .map((k) => ({ kurul: k, uyeler: uyeleriSirala(k, kisiler) }));
+const uyeVar = kurullar.some((k) => k.uyeler.length);
+
+// Filtre seçenekleri (yalnızca en az 2 farklı değer varsa)
+const tekil = (dizi: (string | null)[]) =>
+  [...new Set(dizi.filter((x): x is string => Boolean(x)))].sort((a, b) => a.localeCompare(b, TR));
+const tumUyeler = kurullar.flatMap((k) => k.uyeler.map((u) => u.kisi));
+const kurumlar = tekil(tumUyeler.map((k) => bilinen(k.kurum)));
+const bolumler = tekil(tumUyeler.map((k) => bilinen(k.bolum) ?? bilinen(k.birim)));
+
+const oncekiYil = Object.keys(v.yillar).map(Number).filter((y) => y < yil && v.yillar[y].kurullar.some((k) => k.uyeler.length)).sort((a, b) => b - a)[0];
+const kurulAdlari = kurullar.map((k) => m(k.kurul.ad)).join(" ve ");
+---
+
+<Temel baslik="Kurullar" yil={yil} aciklama={`${m(e.kisaAd)}: ${kurulAdlari} üyeleri.`}>
+  <SayfaBasi
+    baslik="Kurullar"
+    ustSatir={`${e.sira ? `${e.sira}. ` : ""}Çalıştay · ${yil}`}
+    aciklama={uyeVar ? `${kurulAdlari}. Üyeler unvan ve soyada göre sıralanmıştır.` : `${kurulAdlari} üyeleri yakında açıklanacak.`}
+    yil={yil}
+    guncelHref={yol(`/${v.site.aktifYil}/kurullar/`)}
+  />
+
+  <div class="container kurullar">
+    {
+      uyeVar && (
+        <>
+          <div class="arac" data-kurul-arac>
+            <div class="arac__alan arac__alan--ara">
+              <label for="kurul-ara">İsim veya kurum ara</label>
+              <span class="arac__girdi">
+                <Icon ad="search" boyut={20} />
+                <input id="kurul-ara" type="search" autocomplete="off" spellcheck="false" placeholder="Ad, soyad ya da kurum" data-ara-kutusu />
+              </span>
+            </div>
+            {(kurumlar.length > 1 || bolumler.length > 1) && (
+            <details class="arac__ek" data-arac-ek>
+              <summary class="buton buton--ikincil">
+                <Icon ad="list-filter" />
+                Filtrele
+              </summary>
+              <div class="arac__ek-ic">
+            {kurumlar.length > 1 && (
+              <div class="arac__alan">
+                <label for="kurul-kurum">Kurum</label>
+                <select id="kurul-kurum" data-kurum-sec>
+                  <option value="">Tümü</option>
+                  {kurumlar.map((k) => (
+                    <option value={k}>{k}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+            {bolumler.length > 1 && (
+              <div class="arac__alan">
+                <label for="kurul-bolum">Bölüm / birim</label>
+                <select id="kurul-bolum" data-bolum-sec>
+                  <option value="">Tümü</option>
+                  {bolumler.map((b) => (
+                    <option value={b}>{b}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+              </div>
+            </details>
+            )}
+            <button type="button" class="buton buton--hayalet arac__temizle" data-temizle>
+              <Icon ad="x" />
+              Temizle
+            </button>
+          </div>
+          <p class="sr-only" aria-live="polite" data-sonuc-durum />
+          <p class="sonuc-yok" data-sonuc-yok hidden>
+            Aramanızla eşleşen kurul üyesi bulunamadı. Farklı bir yazım deneyin ya da filtreleri temizleyin.
+          </p>
+        </>
+      )
+    }
+
+    {
+      kurullar.map(({ kurul, uyeler }) => (
+        <section class="kurul" aria-labelledby={`kurul-${kurul.id}`} data-kurul>
+          <div class="kurul__bas">
+            <span class="kurul__ikon" aria-hidden="true">
+              <Icon ad="users" boyut={24} />
+            </span>
+            <h2 id={`kurul-${kurul.id}`}>
+              {m(kurul.ad)} {uyeler.length > 0 && <span class="kurul__sayi">{uyeler.length} üye</span>}
+            </h2>
+          </div>
+          {bilinen(kurul.aciklama) && <p class="kurul__aciklama">{bilinen(kurul.aciklama)}</p>}
+          {uyeler.length ? (
+            <ul class="kurul__liste">
+              {uyeler.map((u) => (
+                <KisiKarti kisi={u.kisi} yil={yil} rol={u.rol} kurulId={kurul.id} />
+              ))}
+            </ul>
+          ) : (
+            <BosDurum ikon="user-round-search" baslik="Kurul üyeleri yakında açıklanacak." duzey={3} kompakt>
+              <p>Üyeler akademik unvan, ad-soyad ve kurum bilgileriyle bu sayfada yer alacak.</p>
+            </BosDurum>
+          )}
+        </section>
+      ))
+    }
+
+    {
+      !uyeVar && oncekiYil && (
+        <p class="onceki">
+          <a href={yol(`/${oncekiYil}/kurullar/`)}>
+            {oncekiYil} çalıştayının kurullarını görün <Icon ad="arrow-right" boyut={16} />
+          </a>
+        </p>
+      )
+    }
+  </div>
+</Temel>
+
+<script>
+  import "../../scripts/kurullar";
+</script>
+
+<style>
+  .kurullar { padding-block: var(--space-10) var(--section-y); }
+
+  .arac {
+    display: grid;
+    gap: var(--space-4);
+    align-items: end;
+    margin-bottom: var(--space-10);
+    padding: var(--space-5);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    box-shadow: var(--e2);
+  }
+  .arac[hidden] { display: none; }
+  @media (min-width: 768px) {
+    .arac { grid-template-columns: minmax(0, 1fr) auto; }
+    .arac:has(.arac__ek) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; }
+  }
+  .arac__alan { display: grid; gap: var(--space-2); min-width: 0; }
+  .arac__alan label { font-size: var(--fs-small); font-weight: 600; color: var(--text-2); }
+  .arac__girdi { position: relative; display: block; }
+  .arac__girdi :global(.ikon) { position: absolute; left: var(--space-3); top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+  input[type="search"],
+  select {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    font-size: 1rem; /* iOS'ta odaklanınca yakınlaştırmayı önler */
+    transition: border-color var(--dur-2) var(--ease-standard), box-shadow var(--dur-2) var(--ease-standard);
+  }
+  input[type="search"] { padding-left: calc(var(--space-3) + 28px); }
+  input[type="search"]::placeholder { color: var(--text-muted); }
+  input:focus-visible,
+  select:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; border-color: var(--focus); }
+  .arac__temizle { justify-self: start; }
+  /* Mobilde kurum/bölüm "Filtrele" altında katlı; ≥768 px'te script açık tutar, düğme gizlenir */
+  .arac__ek summary { list-style: none; width: 100%; }
+  .arac__ek summary::-webkit-details-marker { display: none; }
+  .arac__ek-ic { display: grid; gap: var(--space-4); margin-top: var(--space-4); }
+  @media (min-width: 768px) {
+    .arac__ek summary { display: none; }
+    .arac__ek-ic { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: 0; }
+  }
+
+  .sonuc-yok {
+    max-width: var(--measure);
+    padding: var(--space-5);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--r-lg);
+    color: var(--text-2);
+  }
+  .sonuc-yok[hidden] { display: none; }
+
+  .kurul + .kurul { margin-top: var(--space-16); }
+  .kurul[hidden] { display: none; }
+  .kurul__bas { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-5); }
+  .kurul__ikon { flex: none; display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: linear-gradient(135deg, var(--primary-600), #0b7a8a); color: #fff; box-shadow: 0 10px 22px -12px rgb(1 88 164 / 0.7); }
+  .kurul h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); margin: 0; }
+  .kurul__sayi { padding: 2px var(--space-3); border-radius: var(--r-full); background: var(--primary-50); color: var(--primary-700) !important; }
+  .kurul__sayi { font-family: var(--font-body); font-size: var(--fs-small); font-weight: 600; color: var(--text-muted); }
+  .kurul__aciklama { max-width: var(--measure); color: var(--text-2); }
+  .kurul__liste {
+    list-style: none;
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 768px) {
+    .kurul__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .kurul__liste { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .onceki { margin-top: var(--space-10); }
+  .onceki a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); font-weight: 600; }
+</style>

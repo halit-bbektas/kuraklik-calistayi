@@ -1,0 +1,89 @@
+---
+/**
+ * Üst bant: duyurular.json'da `ustBant: true` olan ve süresi dolmamış EN YENİ duyuru.
+ * - Kapatılabilir (tarayıcı hatırlar)
+ * - `bitis` geçince tarayıcıda kendiliğinden gizlenir (yeniden derleme gerekmez)
+ * - Uygun duyuru yoksa hiç üretilmez
+ */
+import Icon from "./Icon.astro";
+import { aktifYil } from "../veri/yukle";
+import { m } from "../veri/yardimci";
+import { yol } from "../veri/gezinme";
+
+const simdi = Date.now();
+const duyuru = aktifYil()
+  .duyurular.filter((d) => d.ustBant && (!d.bitis || Date.parse(d.bitis) > simdi))
+  .sort((a, b) => Date.parse(b.tarih) - Date.parse(a.tarih))[0];
+/** Bantta Markdown işaretleri düz metne indirilir ([metin](url) → metin, **x** → x) */
+const sadeMetin = (s: string) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*(.+?)\*\*/g, "$1");
+const ikon = duyuru?.tur === "acil" ? "triangle-alert" : duyuru?.tur === "program" ? "calendar" : "megaphone";
+---
+
+{
+  duyuru && (
+    <div
+      class:list={["ust-bant", `ust-bant--${duyuru.tur}`]}
+      role="region"
+      aria-label="Duyuru"
+      data-ust-bant
+      data-id={duyuru.id}
+      data-bitis={duyuru.bitis ?? ""}
+    >
+      <div class="container-genis ust-bant__ic">
+        <Icon ad={ikon} boyut={20} />
+        <p class="ust-bant__metin">
+          <strong>{m(duyuru.baslik)}</strong> {sadeMetin(m(duyuru.metin))}
+          {duyuru.link && (
+            <>
+              {" "}
+              <a href={duyuru.link.startsWith("/") ? yol(duyuru.link) : duyuru.link}>Ayrıntılar</a>
+            </>
+          )}
+        </p>
+        <button type="button" class="ust-bant__kapat" aria-label="Duyuruyu kapat" data-ust-bant-kapat>
+          <Icon ad="x" boyut={20} />
+        </button>
+      </div>
+    </div>
+  )
+}
+
+<script>
+  import "../scripts/ustbant";
+</script>
+
+<style>
+  .ust-bant {
+    background: var(--primary-50);
+    color: var(--primary-800);
+    border-bottom: 1px solid var(--primary-100);
+  }
+  .ust-bant--program { background: var(--warning-50); color: var(--warning-700); border-color: var(--accent-100); }
+  .ust-bant--acil { background: var(--error-50); color: var(--error-600); border-color: #f6c9c4; }
+  .ust-bant[hidden] { display: none; }
+  .ust-bant__ic {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 44px;
+    padding-block: var(--space-2);
+    font-size: var(--fs-small);
+  }
+  .ust-bant__metin { margin: 0; flex: 1; line-height: 1.45; }
+  .ust-bant__metin a { color: inherit; font-weight: 600; }
+  .ust-bant__kapat {
+    display: inline-grid;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    margin-right: calc(-1 * var(--space-3));
+    border: 0;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .ust-bant__kapat:hover { background: rgb(20 28 39 / 0.06); }
+  }
+</style>

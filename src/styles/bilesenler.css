@@ -1,0 +1,74 @@
+/* ==========================================================================
+   ORTAK BİLEŞEN STİLLERİ — butonlar
+   ========================================================================== */
+.buton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 48px; /* mobil dokunma hedefi */
+  padding: 0 var(--space-6);
+  border: 1.5px solid transparent;
+  border-radius: var(--r-full);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-2) var(--ease-standard),
+    border-color var(--dur-2) var(--ease-standard),
+    color var(--dur-2) var(--ease-standard),
+    box-shadow var(--dur-3) var(--ease-standard),
+    transform var(--dur-3) var(--ease-standard);
+}
+.buton > .ikon:last-child { transition: transform var(--dur-3) var(--ease-standard); }
+@media (min-width: 1024px) {
+  .buton { min-height: var(--tap); }
+}
+.buton:hover { text-decoration: none; }
+.buton:active { transform: translateY(0) scale(0.98); }
+
+.buton--birincil { background: var(--primary-600); color: #fff; box-shadow: 0 1px 2px rgb(1 88 164 / 0.3); }
+/* Hover yalnızca fareli cihazlarda (dokunmatikte "takılı hover" olmasın) */
+@media (hover: hover) {
+  .buton--birincil:hover { background: var(--primary-700); color: #fff; box-shadow: var(--e-renkli); transform: translateY(-1px); }
+  .buton--ikincil:hover { background: var(--primary-50); color: var(--primary-700); transform: translateY(-1px); }
+  .buton--hayalet:hover { background: var(--primary-50); color: var(--primary-700); }
+  .buton:hover > .ikon:last-child { transform: translateX(3px); }
+}
+.buton--birincil:active { background: var(--primary-800); }
+
+.buton--ikincil { background: var(--surface); color: var(--primary-600); border-color: var(--primary-600); }
+.buton--ikincil:active { background: var(--primary-100); }
+
+.buton--hayalet { background: transparent; color: var(--primary-600); }
+.buton--hayalet:active { background: var(--primary-100); }
+
+.buton[aria-disabled="true"],
+.buton:disabled {
+  background: var(--neutral-200);
+  color: var(--neutral-600);
+  border-color: transparent;
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ==========================================================================
+   Etkinlik aşamasına bağlı görünürlük
+   Kullanım: <a data-goster="basvuruAcik sonGunler">…</a>
+   html[data-asama] derlemede yazılır, sayfa açılınca tarayıcıda yeniden hesaplanır.
+   Kural yalnızca GİZLER; görünürken display değerine bileşenin kendi CSS'i karar verir
+   (ör. header'daki "Başvur" mobilde yine gizli kalır).
+   ========================================================================== */
+html[data-asama="yakinda"] [data-goster]:not([data-goster~="yakinda"]),
+html[data-asama="basvuruAcik"] [data-goster]:not([data-goster~="basvuruAcik"]),
+html[data-asama="sonGunler"] [data-goster]:not([data-goster~="sonGunler"]),
+html[data-asama="kontenjanDoldu"] [data-goster]:not([data-goster~="kontenjanDoldu"]),
+html[data-asama="basvuruKapandi"] [data-goster]:not([data-goster~="basvuruKapandi"]),
+html[data-asama="etkinlikGunu"] [data-goster]:not([data-goster~="etkinlikGunu"]),
+html[data-asama="arsiv"] [data-goster]:not([data-goster~="arsiv"]) {
+  display: none !important;
+}

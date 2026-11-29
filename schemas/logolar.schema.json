@@ -1,0 +1,84 @@
+{
+  "title": "logolar.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "ad": {
+        "type": "object",
+        "properties": {
+          "tr": {
+            "type": "string",
+            "minLength": 1
+          },
+          "en": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "tr"
+        ],
+        "additionalProperties": false
+      },
+      "dosya": {
+        "type": "string",
+        "format": "starts_with",
+        "pattern": "^\\/.*"
+      },
+      "dosyaKoyu": {
+        "default": null,
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "starts_with",
+            "pattern": "^\\/.*"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "url": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uri"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\[[^\\]]*\\]$"
+          }
+        ]
+      },
+      "oran": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "optikOlcek": {
+        "default": 1,
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "kullanimNotu": {
+        "type": "string"
+      },
+      "_not": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "ad",
+      "dosya",
+      "url",
+      "oran"
+    ],
+    "additionalProperties": false
+  }
+}

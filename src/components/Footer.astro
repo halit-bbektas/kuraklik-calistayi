@@ -1,0 +1,228 @@
+---
+/**
+ * Footer
+ * 1) Açık zeminli logo şeridi + destek ibaresi. Ev sahibi üniversite header'da olduğundan "düzenleyen"
+ *    grubu burada tekrarlanmaz; şerit yalnızca katkı veren/destekleyen kurum varsa çıkar.
+ * 2) Koyu blok: kurum, iletişim (mailto/tel), üst menüyü TEKRARLAMAYAN bağlantılar, sosyal medya
+ * Yer tutucu ([E-POSTA] vb.) ziyaretçiye GÖSTERİLMEZ; doldurulmamış alanı doğrulama betiği hatırlatır.
+ */
+import Icon from "./Icon.astro";
+import LogoSeridi from "./LogoSeridi.astro";
+import SosyalIkon from "./SosyalIkon.astro";
+import { aktifYil, veriyiAl } from "../veri/yukle";
+import { altMenu } from "../veri/gezinme";
+import { duyuruListesi } from "../veri/icerik-bilgi";
+import { s as sz, type Dil } from "../i18n/sozluk";
+import { bilinen, m, yerTutucuMu } from "../veri/yardimci";
+
+interface Props {
+  yil?: number; // sayfanın yılı: logo şeridi ve destek ibaresi o yıldan (destek girilmiş yılda TÜBİTAK görünür)
+  dil?: Dil;
+}
+const v = veriyiAl();
+const { site, logolar } = v;
+const aktif = aktifYil();
+const sayfaYili = Astro.props.yil !== undefined && v.yillar[Astro.props.yil] ? Astro.props.yil : aktif.yil;
+const etkinlik = v.yillar[sayfaYili].etkinlik;
+const yil = aktif.yil;
+const dil: Dil = Astro.props.dil ?? "tr";
+const t = sz(dil);
+const ilt = site.iletisim;
+const konu = encodeURIComponent(`Çalıştay ${yil} - Soru`);
+const telLink = (t: string) => `tel:${t.replace(/[^\d+]/g, "")}`;
+const AG_ADI = { x: "X", instagram: "Instagram", linkedin: "LinkedIn", youtube: "YouTube", facebook: "Facebook" } as const;
+const eposta = yerTutucuMu(ilt.eposta) ? null : ilt.eposta;
+const telefon = ilt.telefon && !yerTutucuMu(ilt.telefon) ? ilt.telefon : null;
+const adres = bilinen(ilt.adres);
+const sorumlular = ilt.sorumlular.filter((s) => !yerTutucuMu(s.adSoyad));
+const iletisimVar = Boolean(eposta || telefon || sorumlular.length);
+const duyuruVar = duyuruListesi(v).length > 0; // boş duyuru sayfasına link verilmez
+const ibare = etkinlik.destek ? bilinen(etkinlik.destek.ibare) : null;
+const seritPaydaslar = etkinlik.paydaslar.filter((p) => p.rol !== "duzenleyen"); // düzenleyen gösterilmez
+const seritVar = seritPaydaslar.length > 0 || Boolean(ibare);
+---
+
+<footer class="alt">
+  {seritVar && (
+  <section class="paydaslar" aria-labelledby="paydas-baslik">
+    <div class="container">
+      <h2 id="paydas-baslik" class="sr-only">{t.logo.baslik}</h2>
+      <LogoSeridi paydaslar={seritPaydaslar} logolar={logolar} dil={dil} alan={5200} />
+      {
+        ibare && (
+          <p class="destek">
+            {ibare}
+            {etkinlik.destek?.projeNo && <> Proje no: {etkinlik.destek.projeNo}.</>}
+          </p>
+        )
+      }
+    </div>
+  </section>
+  )}
+
+  <div class="alt__koyu koyu">
+    <div class="container alt__izgara">
+      <div class="alt__kurum">
+        <p class="alt__ad">{m(site.kisaAd)}</p>
+        <p class="alt__metin">{m(site.kurum.ad)}</p>
+        {
+          adres && (
+            <p class="alt__metin alt__adres">
+              <Icon ad="map-pin" boyut={20} />
+              <span>{adres}</span>
+            </p>
+          )
+        }
+      </div>
+
+      <div>
+        <h2 class="alt__baslik">{t.footer.iletisim}</h2>
+        {!iletisimVar && <p class="alt__metin">{t.footer.iletisimYakinda}</p>}
+        <ul class="alt__liste">
+          {
+            eposta && (
+              <li>
+                <Icon ad="mail" boyut={20} />
+                <a href={`mailto:${eposta}?subject=${konu}`}>{eposta}</a>
+              </li>
+            )
+          }
+          {
+            telefon && (
+              <li>
+                <Icon ad="phone" boyut={20} />
+                <a href={telLink(telefon)}>{telefon}</a>
+              </li>
+            )
+          }
+          {
+            sorumlular.map((s) => (
+              <li class="alt__sorumlu">
+                <span>
+                  <strong>{s.adSoyad}</strong>
+                  {bilinen(s.gorev) && <> · {bilinen(s.gorev)}</>}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <nav aria-labelledby="alt-menu-baslik">
+        <h2 class="alt__baslik" id="alt-menu-baslik">{t.footer.baglantilar}</h2>
+        <ul class="alt__liste">
+          {
+            altMenu(dil)
+              .filter((o) => duyuruVar || !o.href.endsWith("/duyurular/"))
+              .map((o) => (
+              <li>
+                <a href={o.href}>{o.etiket}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      {
+        site.sosyal.length > 0 && (
+          <div>
+            <h2 class="alt__baslik">{t.footer.takip}</h2>
+            <ul class="alt__sosyal">
+              {site.sosyal.map((s) => (
+                <li>
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${AG_ADI[s.ag]} ${t.yeniSekme}`}>
+                    <SosyalIkon ag={s.ag} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+            {site.etiket && !yerTutucuMu(site.etiket) && <p class="alt__metin">{site.etiket}</p>}
+          </div>
+        )
+      }
+    </div>
+
+    <div class="container alt__taban">
+      <p>© {yil} {m(site.kurum.ad)}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .paydaslar {
+    background: var(--bg-alt);
+    border-top: 1px solid var(--border);
+    padding-block: var(--space-12);
+  }
+  .destek {
+    max-width: var(--measure);
+    margin: var(--space-8) 0 0;
+    font-size: var(--fs-small);
+    color: var(--text-2);
+  }
+
+  .alt__koyu {
+    background: var(--su-zemin);
+    color: var(--primary-100);
+    padding-block: var(--space-16) var(--space-6);
+    font-size: var(--fs-small);
+  }
+  .alt__koyu a { color: #fff; text-decoration-color: rgb(255 255 255 / 0.4); }
+  .alt__koyu a:hover { color: #fff; text-decoration-color: #fff; }
+  .alt__izgara {
+    display: grid;
+    gap: var(--space-10);
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 768px) {
+    .alt__izgara { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 1024px) {
+    .alt__izgara { grid-template-columns: 1.4fr 1.2fr 1fr 0.8fr; }
+  }
+  .alt__ad {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-heading);
+    font-size: var(--fs-h4);
+    font-weight: 700;
+    line-height: 1.3;
+    color: #fff;
+  }
+  .alt__metin { margin: 0 0 var(--space-2); }
+  .alt__adres { display: flex; gap: var(--space-2); align-items: flex-start; margin-top: var(--space-4); }
+  .alt__baslik {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-body);
+    font-size: var(--fs-h6);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--primary-200); /* 8,94:1 */
+  }
+  .alt__liste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+  .alt__liste li { display: flex; gap: var(--space-2); align-items: center; min-height: 32px; }
+  .alt__liste li > a { display: inline-flex; align-items: center; min-height: 32px; }
+  .alt__sorumlu { color: var(--primary-100); }
+  .alt__sosyal { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: flex; gap: var(--space-2); }
+  .alt__sosyal a {
+    display: inline-grid;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    border-radius: var(--r-full);
+    background: rgb(255 255 255 / 0.08);
+  }
+  .alt__sosyal a:hover { background: rgb(255 255 255 / 0.16); }
+  .alt__taban {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-6);
+    margin-top: var(--space-12);
+    padding-top: var(--space-6);
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+    color: var(--primary-200);
+    font-size: var(--fs-caption);
+  }
+  .alt__taban p { margin: 0; }
+</style>

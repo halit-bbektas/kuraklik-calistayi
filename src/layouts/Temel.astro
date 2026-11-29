@@ -1,0 +1,92 @@
+---
+/**
+ * Temel sayfa iskeleti: Seo + üst bant + Header + <main> + Footer.
+ * Etkinlik aşaması derlemede hesaplanıp <html data-asama> olarak yazılır, tarayıcıda yeniden doğrulanır.
+ */
+import "../styles/fonts.css";
+import "../styles/tokens.css";
+import "../styles/temel.css";
+import "../styles/bilesenler.css";
+import "../styles/baski.css";
+import Seo from "../components/Seo.astro";
+import UstBant from "../components/UstBant.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import SabitCta from "../components/SabitCta.astro";
+import { s, type Dil } from "../i18n/sozluk";
+// En çok kullanılan iki font (latin alt kümesi) önceden yüklenir: metin geç değişip sayfayı kaydırmasın (CLS/LCP)
+import interLatin from "../assets/fonts/inter-latin-wght-normal.woff2?url";
+import jakartaLatin from "../assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2?url";
+import { aktifYil, veriyiAl } from "../veri/yukle";
+import { asama, asamaGirdisi } from "../veri/asama";
+import { m, yerTutucuMu } from "../veri/yardimci";
+
+interface Props {
+  baslik?: string; // sayfa adı ("Program"); ana sayfada boş bırakılır
+  aciklama?: string;
+  ogGorsel?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>[];
+  yil?: number; // sayfa geçmiş bir yıla aitse (başlık ve paylaşım görseli o yıldan gelir)
+  sabitCtaYok?: boolean; // başvuru sayfasının kendisinde mobil "Başvur" çubuğu gereksiz
+  dil?: Dil;
+  /** Sayfanın TR/EN karşılıkları (göreli yol) — yalnızca İngilizce sürümü olan sayfalar verir */
+  alternatif?: { tr: string; en: string };
+}
+const { baslik, aciklama, ogGorsel, noindex = false, jsonLd = [], yil, sabitCtaYok = false, dil = "tr", alternatif } = Astro.props;
+const t = s(dil);
+const ceviriHref = alternatif ? `${import.meta.env.BASE_URL.replace(/\/$/, "")}${dil === "tr" ? alternatif.en : alternatif.tr}` : undefined;
+const v = veriyiAl();
+const { site } = v;
+const aktif = aktifYil();
+const sayfaEtkinligi = (yil !== undefined ? v.yillar[yil]?.etkinlik : undefined) ?? aktif.etkinlik;
+const etkinlik = aktif.etkinlik; // aşama (başvuru durumu) her zaman aktif yıldan
+
+const tamBaslik = baslik ? `${baslik} · ${m(sayfaEtkinligi.kisaAd)}` : `${m(sayfaEtkinligi.kisaAd)} · ${m(site.kurum.ad)}`;
+const ozet = m(sayfaEtkinligi.ozet);
+const tamAciklama = aciklama ?? (yerTutucuMu(ozet) ? m(site.siteAdi) : ozet);
+const taban = import.meta.env.BASE_URL.replace(/\/$/, "");
+const goreliYol = Astro.url.pathname.slice(taban.length) || "/";
+const girdi = asamaGirdisi(etkinlik);
+---
+
+<!doctype html>
+<html lang={dil} data-asama={asama(girdi)} data-asama-girdisi={JSON.stringify(girdi)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <Seo
+      baslik={tamBaslik}
+      aciklama={tamAciklama}
+      yol={goreliYol}
+      ogGorsel={ogGorsel ?? sayfaEtkinligi.ogGorseli}
+      noindex={noindex}
+      jsonLd={jsonLd}
+      dil={dil}
+      alternatif={alternatif}
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={jakartaLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href={`${taban}/favicon.ico`} sizes="32x32" />
+    <link rel="apple-touch-icon" href={`${taban}/apple-touch-icon.png`} />
+    <script>
+      import "../scripts/asama-istemci";
+    </script>
+  </head>
+  <body>
+    <a class="icerige-atla" href="#icerik">{t.icerigeAtla}</a>
+    <UstBant />
+    <Header dil={dil} ceviriHref={ceviriHref} />
+    <main id="icerik" tabindex="-1">
+      <slot />
+    </main>
+    <Footer yil={yil} dil={dil} />
+    {!sabitCtaYok && dil === "tr" && <SabitCta />}
+  </body>
+</html>
+
+<style is:global>
+  main:focus { outline: none; } /* "İçeriğe atla" ile gelinen odakta çerçeve gösterme */
+</style>

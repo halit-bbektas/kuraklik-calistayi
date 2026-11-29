@@ -1,0 +1,72 @@
+# main dalına her yüklemede siteyi derler ve GitHub Pages'te yayınlar:
+#   https://<kullanıcı>.github.io/<repo>/
+# Alan adı ve taban yol yalnızca bu derleme için ayarlanır; data/site.json'daki asıl değerler
+# (üniversite sunucusu için) değişmez. Önizleme olduğu için sayfalar arama motorlarına kapatılır.
+name: Önizlemeyi yayınla (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Bağımlılıklar
+        run: npm ci
+
+      - name: GitHub Pages adresine göre ayarla
+        env:
+          ALAN: https://${{ github.repository_owner }}.github.io
+          TABAN: /${{ github.event.repository.name }}/
+        run: |
+          node -e "
+            const fs = require('fs');
+            const s = JSON.parse(fs.readFileSync('data/site.json', 'utf8'));
+            s.alanAdi = process.env.ALAN;
+            s.tabanYol = process.env.TABAN;
+            fs.writeFileSync('data/site.json', JSON.stringify(s, null, 2));
+          "
+
+      - name: Derle
+        run: npm run build
+
+      - name: Önizleme düzeni (arama motorlarına kapalı, Apache dosyaları yok)
+        run: |
+          find dist -name "*.html" -exec sed -i 's|<head>|<head><meta name="robots" content="noindex, nofollow">|' {} +
+          rm -f dist/.htaccess dist/_astro/.htaccess
+          printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  yayinla:
+    needs: derle
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.yayin.outputs.page_url }}
+    steps:
+      - id: yayin
+        uses: actions/deploy-pages@v4

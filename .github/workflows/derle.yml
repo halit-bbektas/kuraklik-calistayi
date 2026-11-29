@@ -1,0 +1,57 @@
+# Her push ve PR'da: şema güncelliği → tip denetimi → veri doğrulama + derleme → arayüz/erişilebilirlik testleri.
+# Yayın (sunucuya yükleme) bu iş akışında YOK; dist/ yalnızca indirilebilir çıktı (artifact) olarak saklanır.
+name: Doğrula ve derle
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Bağımlılıklar
+        run: npm ci
+
+      - name: Şema dosyaları güncel mi
+        run: npm run sema-kontrol
+
+      - name: Tip denetimi
+        run: npm run test:tip
+
+      - name: Veri doğrulama ve derleme
+        run: npm run build
+
+      - name: Arayüz ve erişilebilirlik testleri (sistemdeki Chrome)
+        run: |
+          npx astro preview --port 4329 --host 127.0.0.1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4329/ > /dev/null && break; sleep 1; done
+          npm run test:arayuz
+
+      - name: Test ekran görüntüleri
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-ciktilari
+          path: tests/ciktilar
+          if-no-files-found: ignore
+
+      - name: Derlenmiş site (dist)
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          include-hidden-files: true # .htaccess dosyaları dahil

@@ -1,0 +1,512 @@
+---
+/**
+ * Ana sayfa: giriş → tanıtım (konu, amaç, kapsam, tematik alanlar) → program özeti →
+ * konuşmacılar → kurullar → başvuru bandı → duyurular → SSS → seri bandı.
+ * İlke: bilgi yoksa bölüm uydurmaz; ya gizlenir ya da kısa "yakında" notu verir.
+ */
+import Temel from "../layouts/Temel.astro";
+import Hero from "../components/Hero.astro";
+import Bolum from "../components/Bolum.astro";
+import SkaRozeti from "../components/SkaRozeti.astro";
+import Avatar from "../components/Avatar.astro";
+import OnemliTarihler from "../components/OnemliTarihler.astro";
+import DuyuruKarti from "../components/DuyuruKarti.astro";
+import Icon from "../components/Icon.astro";
+import { aktifYil, veriyiAl } from "../veri/yukle";
+import { yol } from "../veri/gezinme";
+import { etkinlikJsonLd, kurumJsonLd } from "../veri/seo";
+import { yerMetni } from "../veri/etkinlik-bilgi";
+import { gunAltBasligi, gunBasligi, gunlereBol, oturumSaati, zamanli } from "../veri/program-bilgi";
+import { konusmacilariTuret } from "../veri/konusmaci-bilgi";
+import { duyuruListesi, sssListesi } from "../veri/icerik-bilgi";
+import { bilinen, gorunenAd, m, mdLite, saatYaz, tarihYaz, uyeleriSirala, yerTutucuMu } from "../veri/yardimci";
+
+const v = veriyiAl();
+const y = aktifYil();
+const e = y.etkinlik;
+const yil = y.yil;
+const taban = import.meta.env.BASE_URL.replace(/\/$/, "");
+const jsonLd = [kurumJsonLd(v.site), etkinlikJsonLd(v.site, e)].filter((x): x is Record<string, unknown> => Boolean(x));
+const oncekiYil = Object.keys(v.yillar).map(Number).filter((x) => x < yil).sort((a, b) => b - a)[0];
+
+// Tanıtım
+const konu = bilinen(e.ozet);
+const digerleri = [
+  { id: "amac", baslik: "Amaç", metin: bilinen(e.amac), ikon: "target" },
+  { id: "kapsam", baslik: "Kapsam", metin: bilinen(e.kapsam), ikon: "layers" },
+].filter((t) => t.metin);
+const formUrl = e.basvuru.formUrl && !yerTutucuMu(e.basvuru.formUrl) ? e.basvuru.formUrl : null;
+const temalar = e.altTemalar.filter((t) => bilinen(t.baslik));
+
+// Program, konuşmacılar, kurullar
+const gunler = gunlereBol(y.program);
+const konusmacilar = konusmacilariTuret(y).slice(0, 8);
+const kisiler = new Map(y.kisiler.map((k) => [k.id, k]));
+const kurullar = [...y.kurullar].sort((a, b) => a.sira - b.sira).map((k) => ({ kurul: k, uyeler: uyeleriSirala(k, kisiler) }));
+
+// Başvuru, duyurular, SSS, seri
+const roller = e.basvuru.roller.map((r) => m(r.baslik));
+const sonDuyurular = duyuruListesi(v).filter((d) => d.yil === yil).slice(0, 3);
+const sorular = sssListesi(v).filter((s) => s.anaSayfa).slice(0, 5);
+const seri = Object.values(v.yillar).sort((a, b) => b.yil - a.yil);
+---
+
+<Temel jsonLd={jsonLd} alternatif={{ tr: "/", en: "/en/" }}>
+  <Hero />
+
+  <!-- Tanıtım: konu / amaç / kapsam + SKA -->
+  <Bolum id="tanitim" ustSatir="Çalıştay" baslik="Neden bu çalıştay?" linkHref={yol(`/${yil}/hakkinda/`)} linkMetin="Çalıştay hakkında">
+    {
+      konu ? (
+        <div class="tanitim">
+          <div class="tanitim__giris-alan">
+            <p class="tanitim__giris">{konu}</p>
+            <a class="devami" href={yol(`/${yil}/hakkinda/#konu`)}>
+              Devamını oku<span class="sr-only">: Konu</span> <Icon ad="arrow-right" boyut={16} />
+            </a>
+          </div>
+          {digerleri.length > 0 && (
+            <ul class="tanitim__kartlar">
+              {digerleri.map((t) => (
+                <li>
+                  <span class="tanitim__ikon">
+                    <Icon ad={t.ikon} boyut={24} />
+                  </span>
+                  <h3>{t.baslik}</h3>
+                  <p>{t.metin}</p>
+                  <a class="devami" href={yol(`/${yil}/hakkinda/#${t.id}`)}>
+                    Devamını oku<span class="sr-only">: {t.baslik}</span> <Icon ad="arrow-right" boyut={16} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : (
+        <p class="not">{yil} çalıştayının konu, amaç ve kapsam metinleri yakında açıklanacak.</p>
+      )
+    }
+    {
+      temalar.length > 0 && (
+        <div class="temalar-alan">
+          <h3 class="temalar-alan__baslik">Tematik alanlar</h3>
+          <ul class="temalar">
+            {temalar.map((t, i) => (
+              <li>
+                <span class:list={["temalar__ikon", `temalar__ikon--${(i % 5) + 1}`]}>
+                  <Icon ad={t.ikon ?? "droplets"} boyut={24} />
+                </span>
+                <span class="temalar__ad">{m(t.baslik)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+    {
+      e.ska.length > 0 && (
+        <div class="ska-alani">
+          <p class="ska-alani__baslik">İlgili Sürdürülebilir Kalkınma Amaçları</p>
+          <ul>
+            {e.ska.map((n) => (
+              <li>
+                <SkaRozeti no={n} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  </Bolum>
+
+  <!-- Program özeti -->
+  <Bolum id="program-ozet" ustSatir="Program" baslik={gunler.length > 1 ? `${gunler.length} günlük program` : "Günün akışı"} zemin="acik" linkHref={yol(`/${yil}/program/`)} linkMetin="Tüm program">
+    {
+      gunler.length ? (
+        <>
+        {gunler.length > 1 && (
+          <p class="kaydir-ipucu" aria-hidden="true">
+            <Icon ad="move-horizontal" boyut={16} /> Günler arasında kaydırın
+          </p>
+        )}
+        <div
+          class:list={["akis-gunler", { "akis-gunler--cok": gunler.length > 1 }]}
+          role={gunler.length > 1 ? "region" : undefined}
+          aria-label={gunler.length > 1 ? "Program günleri" : undefined}
+          tabindex={gunler.length > 1 ? 0 : undefined}
+        >
+        {gunler.map((g, gi) => (
+          <div class="akis-gun">
+          {gunler.length > 1 && (
+            <h3 class="akis-gun__baslik">
+              <span class="akis-gun__no">{gi + 1}. Gün</span>
+              <span class="akis-gun__tarih">{gunBasligi(g.oturumlar[0].baslangic)}</span>
+              {gunAltBasligi(y.program, g.gun) && <span class="akis-gun__alt">{gunAltBasligi(y.program, g.gun)}</span>}
+            </h3>
+          )}
+          <ol class="akis">
+            {g.oturumlar.map((o) => (
+              <li class:list={{ "akis--ara": o.tur === "ara" }}>
+                <time datetime={o.baslangic} class:list={{ akis__belirsiz: !zamanli(o) }}>
+                  {oturumSaati(o)}
+                </time>
+                <span>
+                  {m(o.baslik)}
+                </span>
+              </li>
+            ))}
+          </ol>
+          </div>
+        ))}
+        </div>
+        </>
+      ) : (
+        <p class="not">
+          Ayrıntılı program hazırlandığında burada yayımlanacak.
+          {oncekiYil && v.yillar[oncekiYil].program.oturumlar.length > 0 && (
+            <>
+              {" "}
+              Fikir vermesi için <a href={yol(`/${oncekiYil}/program/`)}>{oncekiYil} programına</a> bakabilirsiniz.
+            </>
+          )}
+        </p>
+      )
+    }
+  </Bolum>
+
+  <!-- Konuşmacılar (yalnızca varsa) -->
+  {
+    konusmacilar.length > 0 && (
+      <Bolum id="konusmacilar-ozet" ustSatir="Konuşmacılar" baslik="Davetli konuşmacılar" linkHref={yol(`/${yil}/konusmacilar/`)}>
+        <ul class="konusmacilar">
+          {konusmacilar.map((k) => (
+            <li>
+              <a href={yol(`/${yil}/konusmacilar/#${k.kisi.id}`)}>
+                <Avatar kisi={k.kisi} yil={yil} boyut={64} />
+                <span class="konusmacilar__ad">{gorunenAd(k.kisi)}</span>
+                {bilinen(k.kisi.kurum) && <span class="konusmacilar__kurum">{bilinen(k.kisi.kurum)}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Bolum>
+    )
+  }
+
+  <!-- Kurullar özeti -->
+  <Bolum id="kurullar-ozet" ustSatir="Kurullar" baslik={kurullar.map(({ kurul }) => m(kurul.ad)).join(" ve ")} linkHref={yol(`/${yil}/kurullar/`)} linkMetin="Kurullar">
+    <ul class="kurullar">
+      {
+        kurullar.map(({ kurul, uyeler }) => (
+          <li>
+            <span class="kurullar__ikon" aria-hidden="true">
+              <Icon ad="users" boyut={22} />
+            </span>
+            <h3>{m(kurul.ad)}</h3>
+            {uyeler.length ? (
+              <>
+                <p class="soluk">{uyeler.length} üye</p>
+                <ul class="kurullar__avatarlar" aria-hidden="true">
+                  {uyeler.slice(0, 6).map((u) => (
+                    <li>
+                      <Avatar kisi={u.kisi} yil={yil} boyut={40} />
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p class="soluk">Üyeler yakında açıklanacak.</p>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </Bolum>
+
+  <!-- Başvuru bandı -->
+  <Bolum id="basvuru-ozet" ustSatir="Katılım" baslik="Kimler, nasıl başvurabilir?" zemin="yesil">
+    <div class="basvuru">
+      <div class="basvuru__metin">
+        <p data-goster="yakinda">Başvuru tarihleri ve koşulları yakında açıklanacak. Önemli tarihleri buradan takip edebilirsiniz.</p>
+        <p data-goster="basvuruAcik sonGunler">{roller.length === 1 ? "Başvurular açık. Katılım formunu doldurarak çalıştaya başvurabilirsiniz." : "Başvurular açık. Size uyan rolü seçip koşulları okuyun, ardından başvuru formunu doldurun."}</p>
+        <p data-goster="kontenjanDoldu">Kontenjan doldu; ayrıntılar ve yedek liste için başvuru sayfasına bakın.</p>
+        <p data-goster="basvuruKapandi etkinlikGunu arsiv">Bu çalıştayın başvuruları kapanmıştır.</p>
+        {
+          roller.length > 0 && (
+            <ul class="roller" aria-label="Katılımcı grupları">
+              {roller.map((r) => (
+                <li>{r}</li>
+              ))}
+            </ul>
+          )
+        }
+        <a class="buton buton--birincil" href={yol(`/${yil}/basvuru/`)}>
+          Başvuru bilgileri <Icon ad="arrow-right" />
+        </a>
+      </div>
+      {
+        formUrl ? (
+          <div class="form-karti" data-goster="basvuruAcik sonGunler">
+            <span class="form-karti__ikon">
+              <Icon ad="clipboard-pen" boyut={32} />
+            </span>
+            <h3>Katılım formu açık</h3>
+            <p>Formu doldurarak çalıştaya başvurabilirsiniz.</p>
+            <a class="buton buton--birincil" href={formUrl} target="_blank" rel="noopener noreferrer">
+              Formu doldur <Icon ad="external-link" />
+              <span class="sr-only">(yeni sekmede açılır)</span>
+            </a>
+          </div>
+        ) : null
+      }
+      {e.onemliTarihler.length > 1 && <OnemliTarihler tarihler={e.onemliTarihler} baslikDuzeyi={3} />}
+    </div>
+  </Bolum>
+
+  <!-- Duyurular (yalnızca varsa) -->
+  {
+    sonDuyurular.length > 0 && (
+      <Bolum id="duyurular-ozet" ustSatir="Duyurular" baslik="Son duyurular" zemin="acik" linkHref={yol("/duyurular/")} linkMetin="Tüm duyurular">
+        <div class="duyurular">
+          {sonDuyurular.map((d) => (
+            <DuyuruKarti duyuru={d} ozet />
+          ))}
+        </div>
+      </Bolum>
+    )
+  }
+
+  <!-- SSS (yalnızca cevaplı ve ana sayfaya işaretli olanlar) -->
+  {
+    sorular.length > 0 && (
+      <Bolum id="sss-ozet" ustSatir="SSS" baslik="Sık sorulan sorular" linkHref={yol("/sss/")} linkMetin="Tüm sorular">
+        <div class="sss">
+          {sorular.map((s) => (
+            <details>
+              <summary>
+                <span>{m(s.soru)}</span>
+                <Icon ad="chevron-down" boyut={20} class="sss__ok" />
+              </summary>
+              <div set:html={mdLite(m(s.cevap), 4, taban)} />
+            </details>
+          ))}
+        </div>
+      </Bolum>
+    )
+  }
+
+  <!-- Seri bandı: yalnızca birden fazla yıl varsa (tek yılda seri göstermenin anlamı yok) -->
+  {seri.length > 1 && (
+  <Bolum id="seri" ustSatir="Seri" baslik="Çalıştay serisi" zemin="acik">
+    <ol class="seri">
+      {
+        seri.map((s) => (
+          <li class:list={{ "seri--guncel": s.yil === yil }}>
+            <a href={yol(`/${s.yil}/hakkinda/`)}>
+              <span class="seri__yil">{s.yil}</span>
+              <span class="seri__ad">{s.etkinlik.sira ? `${s.etkinlik.sira}. ` : ""}Çalıştay</span>
+              <span class="seri__tarih">{s.etkinlik.baslangic ? tarihYaz(s.etkinlik.baslangic) : "Tarih yakında"}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </Bolum>
+  )}
+</Temel>
+
+<style>
+  .not { max-width: var(--measure); color: var(--text-2); }
+  .soluk { color: var(--text-muted); margin: 0; }
+
+  .tanitim { display: grid; gap: var(--space-10); }
+  .devami { display: none; align-items: center; gap: var(--space-1); min-height: var(--tap); font-weight: 600; text-decoration: none; }
+  .tanitim__giris-alan .devami { margin-left: var(--space-6); }
+  .tanitim__giris {
+    margin: 0;
+    max-width: 62ch;
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+    line-height: 1.6;
+    color: var(--text);
+    padding-left: var(--space-6);
+    border-left: 4px solid;
+    border-image: linear-gradient(180deg, var(--primary-600), var(--secondary-500)) 1;
+  }
+  .tanitim__kartlar { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-5); }
+  @media (min-width: 900px) {
+    .tanitim__kartlar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .tanitim__kartlar li {
+    padding: var(--space-8);
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    background: linear-gradient(180deg, var(--surface) 0%, var(--neutral-50) 100%);
+    box-shadow: var(--e1);
+  }
+  .tanitim__ikon {
+    display: inline-grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--r-md);
+    background: linear-gradient(135deg, var(--primary-600), #0b7a8a);
+    color: #fff;
+  }
+  .tanitim__kartlar h3 { margin: var(--space-4) 0 var(--space-2); font-size: var(--fs-h4); }
+  .tanitim__kartlar p { margin: 0; color: var(--text-2); }
+  .temalar-alan { margin-top: var(--space-12); }
+  .temalar-alan__baslik { margin: 0 0 var(--space-5); font-size: var(--fs-h4); }
+  .temalar { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .temalar li {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-4);
+    padding: var(--space-6) var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    box-shadow: var(--e1);
+    transition: transform var(--dur-2) var(--ease-standard), box-shadow var(--dur-2) var(--ease-standard);
+  }
+  @media (hover: hover) {
+    .temalar li:hover { transform: translateY(-3px); box-shadow: var(--e2); }
+  }
+  .temalar__ikon { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; }
+  .temalar__ikon--1 { background: #e8f5e9; color: #2e7d32; }
+  .temalar__ikon--2 { background: #fff4e5; color: #a15c07; }
+  .temalar__ikon--3 { background: #e3f2fd; color: #0d5ea6; }
+  .temalar__ikon--4 { background: #ede7f6; color: #5b3aa0; }
+  .temalar__ikon--5 { background: #e0f7fa; color: #00707c; }
+  .temalar__ad { font-family: var(--font-heading); font-weight: 700; line-height: 1.3; color: var(--text); }
+  .ska-alani { margin-top: var(--space-8); }
+  .ska-alani__baslik { margin: 0 0 var(--space-3); font-size: var(--fs-small); font-weight: 600; color: var(--text-2); }
+  .ska-alani ul { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; }
+
+  .akis-gunler { display: grid; gap: var(--space-6); }
+  .kaydir-ipucu { display: none; }
+  .akis-gunler--cok .akis-gun { position: relative; overflow: hidden; padding: var(--space-6); padding-top: calc(var(--space-6) + 4px); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xl); box-shadow: var(--e1); }
+  .akis-gunler--cok .akis-gun::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: linear-gradient(90deg, var(--primary-600), var(--secondary-500)); }
+  @media (min-width: 1024px) {
+    .akis-gunler--cok { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .akis-gunler--cok .akis li { grid-template-columns: 1fr; gap: 2px; }
+  }
+  .akis-gun__baslik { display: grid; gap: 2px; margin: 0 0 var(--space-4); }
+  .akis-gun__no { font-size: var(--fs-caption); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--primary-700); }
+  .akis-gun__tarih { font-size: var(--fs-h4); }
+  .akis-gun__alt { font-family: var(--font-body); font-size: var(--fs-small); font-weight: 600; color: var(--secondary-700); }
+  .akis { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  /* Program sayfasıyla aynı dil: ince çizgi + noktalar */
+  .akis::before { content: ""; position: absolute; left: 5px; top: 18px; bottom: 18px; width: 2px; border-radius: 2px; background: linear-gradient(180deg, var(--primary-200), var(--secondary-200)); }
+  .akis li { position: relative; padding-left: 26px !important; border-bottom: 0 !important; }
+  .akis li::before { content: ""; position: absolute; left: 0; top: calc(var(--space-3) + 5px); width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 3px solid var(--primary-600); box-shadow: 0 0 0 3px var(--surface); }
+  .akis li.akis--ara::before { left: 2px; width: 8px; height: 8px; border-width: 2px; border-color: var(--neutral-400); top: calc(var(--space-3) + 7px); }
+  .akis li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--space-4); padding: var(--space-3) 0; border-bottom: 1px solid var(--border); }
+  .akis time { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--primary-700); }
+  .akis--ara { color: var(--text-muted); }
+  .akis time.akis__belirsiz { color: var(--text-muted); font-weight: 600; }
+  .akis--ara time { color: var(--text-muted); font-weight: 600; }
+  @media (max-width: 639px) {
+    .akis li { grid-template-columns: 1fr; gap: var(--space-1); }
+  }
+
+  .konusmacilar { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .konusmacilar a { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-5); text-align: center; text-decoration: none; color: var(--text); border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+  .konusmacilar__ad { font-weight: 700; font-family: var(--font-heading); }
+  .konusmacilar__kurum { font-size: var(--fs-small); color: var(--text-2); }
+
+  .kurullar { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+  @media (min-width: 768px) {
+    .kurullar { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  }
+  .kurullar > li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-4); align-items: center; padding: var(--space-6); border: 1px solid var(--border); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--e1); }
+  .kurullar > li > :not(.kurullar__ikon) { grid-column: 2; }
+  .kurullar__ikon { grid-row: span 3; align-self: start; display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, var(--primary-600), #0b7a8a); color: #fff; }
+  .kurullar h3 { margin: 0 0 var(--space-1); font-size: var(--fs-h4); }
+  .kurullar__avatarlar { list-style: none; display: flex; margin: var(--space-4) 0 0; padding: 0; }
+  .kurullar__avatarlar li + li { margin-left: -8px; }
+  .kurullar__avatarlar :global(.avatar) { box-shadow: 0 0 0 3px var(--surface); }
+
+  .basvuru { display: grid; gap: var(--space-10); }
+  @media (min-width: 1024px) {
+    .basvuru { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+  }
+  .basvuru__metin { display: grid; justify-items: start; gap: var(--space-4); }
+  .basvuru__metin p { margin: 0; max-width: var(--measure); font-size: var(--fs-h4); line-height: 1.5; color: var(--text); }
+  .roller { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; }
+  .roller li { padding: var(--space-1) var(--space-3); border-radius: var(--r-full); background: var(--surface); border: 1px solid var(--secondary-200); font-size: var(--fs-small); font-weight: 600; color: var(--secondary-700); }
+  .form-karti {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
+    padding: var(--space-8);
+    border-radius: var(--r-xl);
+    background: var(--surface);
+    box-shadow: var(--e3);
+  }
+  .form-karti__ikon { display: inline-grid; place-items: center; width: 60px; height: 60px; border-radius: 18px; background: linear-gradient(135deg, var(--secondary-600), #0b7a8a); color: #fff; }
+  .form-karti h3 { margin: var(--space-2) 0 0; font-size: var(--fs-h3); }
+  .form-karti p { margin: 0 0 var(--space-2); color: var(--text-2); }
+
+
+  .duyurular { display: grid; gap: var(--space-4); }
+  @media (min-width: 1024px) {
+    .duyurular { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  .sss { display: grid; gap: var(--space-3); max-width: 820px; }
+  .sss details { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
+  .sss summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 56px; padding: var(--space-3) var(--space-5); font-weight: 600; cursor: pointer; list-style: none; }
+  .sss summary::-webkit-details-marker { display: none; }
+  .sss :global(.sss__ok) { flex: none; color: var(--primary-600); transition: transform var(--dur-2) var(--ease-standard); }
+  .sss details[open] :global(.sss__ok) { transform: rotate(180deg); }
+  .sss details > div { padding: 0 var(--space-5) var(--space-4); color: var(--text-2); }
+
+  .seri { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .seri a { display: grid; gap: var(--space-1); padding: var(--space-5); text-decoration: none; color: var(--text); border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+  .seri--guncel a { border-color: var(--primary-600); box-shadow: 0 0 0 1px var(--primary-600); }
+  .seri__yil { font-family: var(--font-heading); font-size: var(--fs-h2); font-weight: 700; color: var(--primary-600); line-height: 1; }
+  .seri__ad { font-weight: 600; }
+  .seri__tarih { font-size: var(--fs-small); color: var(--text-2); }
+  /* ── Telefon ─────────────────────────────────────────────────────────── */
+  @media (max-width: 639px) {
+    .tanitim { gap: var(--space-6); }
+    .tanitim__giris { font-size: 1.0625rem; padding-left: var(--space-4); }
+    .tanitim__giris-alan .devami { margin-left: var(--space-4); }
+    /* Uzun metinler kısaltılır; tamamı Hakkında sayfasında (metin HTML'de eksiksiz durur) */
+    .tanitim__giris { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; line-clamp: 6; overflow: hidden; }
+    .tanitim__kartlar p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+    .devami { display: inline-flex; }
+    .tanitim__kartlar { gap: var(--space-4); }
+    .tanitim__kartlar li { padding: var(--space-5); border-radius: var(--r-lg); }
+    .tanitim__ikon { width: 40px; height: 40px; }
+    .tanitim__kartlar h3 { margin-top: var(--space-3); }
+
+    .temalar-alan { margin-top: var(--space-8); }
+    .temalar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+    .temalar li { gap: var(--space-3); padding: var(--space-4); border-radius: var(--r-md); }
+    .temalar li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .temalar__ikon { width: 40px; height: 40px; border-radius: 12px; }
+    .temalar__ad { font-size: 0.9375rem; }
+
+    /* Program: günler yana kaydırılır (bir seferde bir gün) */
+    .kaydir-ipucu { display: flex; align-items: center; gap: var(--space-2); margin: calc(-1 * var(--space-4)) 0 var(--space-3); font-size: var(--fs-small); font-weight: 600; color: var(--text-muted); }
+    .akis-gunler--cok {
+      grid-auto-flow: column;
+      grid-auto-columns: 86%;
+      gap: var(--space-3);
+      margin-inline: calc(-1 * var(--kenar));
+      padding: var(--space-1) var(--kenar) var(--space-4);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--kenar);
+      scrollbar-width: none;
+    }
+    .akis-gunler--cok::-webkit-scrollbar { display: none; }
+    .akis-gunler--cok .akis-gun { scroll-snap-align: start; padding: var(--space-5); padding-top: calc(var(--space-5) + 4px); }
+    .akis li { padding: var(--space-3) 0; }
+
+    .form-karti { padding: var(--space-6); }
+    .kurullar > li { padding: var(--space-5); }
+  }
+</style>
