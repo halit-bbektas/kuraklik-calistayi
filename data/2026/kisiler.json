@@ -5,7 +5,10 @@
     "ad": "Mustafa Kasım",
     "soyad": "Karahocagil",
     "kurum": {
-      "tr": "[KURUM]"
+      "tr": "Kırşehir Ahi Evran Üniversitesi"
+    },
+    "birim": {
+      "tr": "UNİKOP Dönem Başkanı"
     }
   },
   {
@@ -123,5 +126,122 @@
       "tr": "Tıp Fakültesi"
     },
     "davetli": true
+  },
+  {
+    "id": "karakoyunlu-murat",
+    "unvan": "Dr.",
+    "ad": "Murat",
+    "soyad": "Karakoyunlu",
+    "kurum": {
+      "tr": "KOP Bölge Kalkınma İdaresi"
+    }
+  },
+  {
+    "id": "yilmaz-huseyin",
+    "unvan": "Prof. Dr.",
+    "ad": "Hüseyin",
+    "soyad": "Yılmaz",
+    "kurum": {
+      "tr": "Selçuk Üniversitesi"
+    }
+  },
+  {
+    "id": "aribas-alpay",
+    "unvan": "Prof. Dr.",
+    "ad": "Alpay",
+    "soyad": "Arıbaş",
+    "kurum": {
+      "tr": "Aksaray Üniversitesi"
+    }
+  },
+  {
+    "id": "uslu-hasan",
+    "unvan": "Prof. Dr.",
+    "ad": "Hasan",
+    "soyad": "Uslu",
+    "kurum": {
+      "tr": "Niğde Ömer Halisdemir Üniversitesi"
+    }
+  },
+  {
+    "id": "gavgali-mehmet",
+    "unvan": "Prof. Dr.",
+    "ad": "Mehmet",
+    "soyad": "Gavgalı",
+    "kurum": {
+      "tr": "Karamanoğlu Mehmetbey Üniversitesi"
+    }
+  },
+  {
+    "id": "turan-erol",
+    "unvan": "Prof. Dr.",
+    "ad": "Erol",
+    "soyad": "Turan",
+    "kurum": {
+      "tr": "Konya Gıda ve Tarım Üniversitesi"
+    }
+  },
+  {
+    "id": "zorlu-cem",
+    "unvan": "Prof. Dr.",
+    "ad": "Cem",
+    "soyad": "Zorlu",
+    "kurum": {
+      "tr": "Necmettin Erbakan Üniversitesi"
+    }
+  },
+  {
+    "id": "ortac-fevzi-rifat",
+    "unvan": "Prof. Dr.",
+    "ad": "Fevzi Rifat",
+    "soyad": "Ortaç",
+    "kurum": {
+      "tr": "KTO Karatay Üniversitesi"
+    }
+  },
+  {
+    "id": "celik-mehmet",
+    "unvan": "Prof. Dr.",
+    "ad": "Mehmet",
+    "soyad": "Çelik",
+    "kurum": {
+      "tr": "Konya Teknik Üniversitesi"
+    }
+  },
+  {
+    "id": "aktekin-semih",
+    "unvan": "Prof. Dr.",
+    "ad": "Semih",
+    "soyad": "Aktekin",
+    "kurum": {
+      "tr": "Nevşehir Hacı Bektaş Veli Üniversitesi"
+    }
+  },
+  {
+    "id": "yasar-evren",
+    "unvan": "Prof. Dr.",
+    "ad": "Evren",
+    "soyad": "Yaşar",
+    "kurum": {
+      "tr": "Yozgat Bozok Üniversitesi"
+    }
+  },
+  {
+    "id": "orcan-mustafa",
+    "unvan": "Prof. Dr.",
+    "ad": "Mustafa",
+    "soyad": "Orçan",
+    "kurum": {
+      "tr": "Kırıkkale Üniversitesi"
+    }
+  },
+  {
+    "id": "karasar-hasan-ali",
+    "unvan": "Prof. Dr.",
+    "ad": "Hasan Ali",
+    "soyad": "Karasar",
+    "kurum": {
+      "tr": "Kapadokya Üniversitesi"
+    }
   }
 ]

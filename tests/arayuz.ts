@@ -265,7 +265,7 @@ const AKTIF = "2026";
   page.on("console", (m) => m.type() === "error" && hatalar.push(m.text()));
   await page.goto(K, { waitUntil: "networkidle" });
   const say = (s: string) => page.locator(s).count();
-  kontrol("[kurullar] tek h1, yalnızca Düzenleme Kurulu", (await say("h1")) === 1 && (await say("[data-kurul]")) === 1 && (await page.getByText("Bilim Kurulu").count()) === 0);
+  kontrol("[kurullar] tek h1, Yönetim Üst ve Düzenleme kurulları", (await say("h1")) === 1 && (await say("[data-kurul]")) === 2 && (await page.getByText("Bilim Kurulu").count()) === 0);
   const kart = await say("[data-kisi]");
   if (!kart) {
     kontrol("[kurullar] her kurulda 'yakında açıklanacak'", (await page.getByText("Kurul üyeleri yakında açıklanacak.").count()) === (await say("[data-kurul]")));

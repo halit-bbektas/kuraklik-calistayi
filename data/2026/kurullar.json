@@ -1,11 +1,65 @@
 [
   {
+    "id": "yonetim-ust",
+    "ad": {
+      "tr": "Yönetim Üst Kurulu",
+      "en": "Executive Board"
+    },
+    "sira": 1,
+    "siralama": "elle",
+    "_not": "11. Ulusal UNİKOP Bölgesel Kalkınma Sempozyumu Yönetim Üst Kurulu; sıra kaynaktaki sıradır (elle).",
+    "uyeler": [
+      {
+        "kisiId": "karahocagil-mustafa-kasim"
+      },
+      {
+        "kisiId": "karakoyunlu-murat"
+      },
+      {
+        "kisiId": "yilmaz-huseyin"
+      },
+      {
+        "kisiId": "aribas-alpay"
+      },
+      {
+        "kisiId": "uslu-hasan"
+      },
+      {
+        "kisiId": "gavgali-mehmet"
+      },
+      {
+        "kisiId": "turan-erol"
+      },
+      {
+        "kisiId": "zorlu-cem"
+      },
+      {
+        "kisiId": "ortac-fevzi-rifat"
+      },
+      {
+        "kisiId": "celik-mehmet"
+      },
+      {
+        "kisiId": "aktekin-semih"
+      },
+      {
+        "kisiId": "yasar-evren"
+      },
+      {
+        "kisiId": "orcan-mustafa"
+      },
+      {
+        "kisiId": "karasar-hasan-ali"
+      }
+    ]
+  },
+  {
     "id": "duzenleme",
     "ad": {
       "tr": "Düzenleme Kurulu",
       "en": "Organising Committee"
     },
-    "sira": 1,
+    "sira": 2,
     "siralama": "elle",
     "_not": "Sıra, düzenleme ekibinin verdiği sıradır (elle). Kurum bilgileri gelince kisiler.json'a yazılır.",
     "uyeler": [
