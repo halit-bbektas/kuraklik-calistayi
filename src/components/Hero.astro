@@ -11,7 +11,7 @@ import Bilinmiyor from "./Bilinmiyor.astro";
 import TakvimeEkle from "./TakvimeEkle.astro";
 import type { Asama } from "../veri/semalar";
 import { aktifYil, veriyiAl } from "../veri/yukle";
-import { yol } from "../veri/gezinme";
+import { basvuruHedefi, yol } from "../veri/gezinme";
 import { etkinlikTakvimOlayi, saatAraligi, yerMetni } from "../veri/etkinlik-bilgi";
 import { ayYilYaz, bilinen, gunYaz, haftaGunuYaz, m } from "../veri/yardimci";
 import { basZaman, gunTR } from "../veri/zaman";
@@ -45,13 +45,14 @@ const saat = saatAraligi(e);
 const yer = yerMetni(e) ?? bilinen(e.mekan.adres);
 const BICIM = { "yuz-yuze": "Yüz yüze", "cevrim-ici": "Çevrim içi", karma: "Yüz yüze ve çevrim içi" } as const;
 
+const basvuru = basvuruHedefi(e, yil);
 type Eylem = { etiket: string; href: string; birincil: boolean; goster: Asama[]; harici?: boolean };
 const eylemler: Eylem[] = [
   { etiket: "Çalıştay hakkında", href: yol(`/${yil}/hakkinda/`), birincil: true, goster: ["yakinda"] },
   ...(oncekiYil
     ? [{ etiket: `${oncekiYil} çalıştayı`, href: yol(`/${oncekiYil}/hakkinda/`), birincil: false, goster: ["yakinda"] as Asama[] }]
     : []),
-  { etiket: "Başvur", href: yol(`/${yil}/basvuru/`), birincil: true, goster: ["basvuruAcik", "sonGunler"] },
+  { etiket: "Başvur", href: basvuru.href, birincil: true, goster: ["basvuruAcik", "sonGunler"], harici: basvuru.harici },
   { etiket: "Başvuru ayrıntıları", href: yol(`/${yil}/basvuru/`), birincil: true, goster: ["kontenjanDoldu"] },
   { etiket: "Programı gör", href: yol(`/${yil}/program/`), birincil: true, goster: ["basvuruKapandi", "etkinlikGunu", "arsiv"] },
   {

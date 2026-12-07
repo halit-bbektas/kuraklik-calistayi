@@ -216,9 +216,9 @@ const AKTIF = "2026";
     const ics = await page.request.get(new URL("../program.ics", P).toString());
     const icsMetin = await ics.text();
     const vevent = (icsMetin.match(/BEGIN:VEVENT/g) ?? []).length;
-    kontrol("[program] program.ics: yalnızca saati belli 9 oturum (aralar ve saati belirsizler hariç)", ics.ok() && vevent === 9, `${vevent}`);
+    kontrol("[program] program.ics: yalnızca saati belli 12 oturum (aralar ve saati belirsizler hariç)", ics.ok() && vevent === 12, `${vevent}`);
     kontrol("[program] 3 gün, gün başlıkları", (await page.locator("[data-gun]").count()) === 3 && (await page.locator(".gun__alt").first().innerText()).includes("Problem Belirleme"));
-    kontrol("[program] saati belirsiz oturumda 'Saat belirlenecek'", (await page.locator("#g1-kayit .oturum__saat").innerText()).trim() === "Saat belirlenecek");
+    kontrol("[program] saati belirsiz oturumda 'Saat belirlenecek'", (await page.locator("#g3-sempozyum .oturum__saat").innerText()).trim() === "Saat belirlenecek");
     kontrol("[program] arazi çalışmasında 'Öğleden sonra'", (await page.locator("#g3-arazi .oturum__saat").innerText()).trim() === "Öğleden sonra");
     kontrol("[program] saati belirsiz oturumda takvim linki yok", (await page.locator("#g3-arazi .oturum__takvim").count()) === 0);
     const tumGun = await (await page.request.get(new URL("../takvim.ics", P).toString())).text();
@@ -242,14 +242,14 @@ const AKTIF = "2026";
   await axeTara(mob, "program mobil");
   await ctx.close();
 
-  // Etkinlik günü simülasyonu: 22 Aralık 2026 10:45 → açılış şu an, Davetli Konuşmacı I sıradaki
+  // Etkinlik günü simülasyonu: 22 Aralık 2026 10:45 → açılış şu an, ilk davetli konuşma sıradaki
   const ctx2 = await tarayici.newContext({ viewport: { width: 1280, height: 900 } });
   const gun = await ctx2.newPage();
   await gun.clock.install({ time: new Date("2026-12-22T10:45:00+03:00") });
   await gun.goto(P, { waitUntil: "networkidle" });
-  kontrol("[program] etkinlik günü: açılış 'şu an', Davetli Konuşmacı I 'sıradaki'",
+  kontrol("[program] etkinlik günü: açılış 'şu an', ilk davetli konuşma 'sıradaki'",
     (await gun.getAttribute("#g1-acilis", "data-durum")) === "simdi" && (await gun.getAttribute("#g1-davetli-1", "data-durum")) === "siradaki");
-  kontrol("[program] etkinlik günü: saati belirsiz kayıt oturumu işaretlenmez", (await gun.getAttribute("#g1-kayit", "data-durum")) === null);
+  kontrol("[program] etkinlik günü: biten kayıt oturumu 'geçti'", (await gun.getAttribute("#g1-kayit", "data-durum")) === "gecti");
   kontrol("[aşama] 22 Aralık'ta 'Çalıştay bugün'", (await gun.getAttribute("html", "data-asama")) === "etkinlikGunu");
   await gun.goto(new URL("../", P).toString(), { waitUntil: "networkidle" });
   await gun.clock.setFixedTime(new Date("2026-12-24T22:00:00+03:00"));

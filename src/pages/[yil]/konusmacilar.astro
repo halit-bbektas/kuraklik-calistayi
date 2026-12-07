@@ -15,7 +15,7 @@ import Icon from "../../components/Icon.astro";
 import BosDurum from "../../components/BosDurum.astro";
 import { veriyiAl } from "../../veri/yukle";
 import { yol } from "../../veri/gezinme";
-import { konusmacilariTuret, rolOzeti } from "../../veri/konusmaci-bilgi";
+import { konusmacilariTuret, oturumEtiketi, rolOzeti } from "../../veri/konusmaci-bilgi";
 import { oturumSaati } from "../../veri/program-bilgi";
 import type { OturumT } from "../../veri/semalar";
 import { bilinen, gorunenAd, gunAyYaz, m, saatYaz } from "../../veri/yardimci";
@@ -58,7 +58,12 @@ const paragraflar = (s: string | null) => (s ? s.split(/\n{2,}/).map((p) => p.tr
                 <a class="kart" href={`#${k.kisi.id}`} data-modal-ac={k.kisi.id} aria-haspopup="dialog">
                   <Avatar kisi={k.kisi} yil={yil} boyut={96} />
                   <span class="kart__ad">{gorunenAd(k.kisi)}</span>
-                  {bilinen(k.kisi.kurum) && <span class="kart__kurum">{bilinen(k.kisi.kurum)}</span>}
+                  {bilinen(k.kisi.kurum) && (
+                    <span class="kart__kurum">
+                      {bilinen(k.kisi.kurum)}
+                      {(bilinen(k.kisi.bolum) ?? bilinen(k.kisi.birim)) && <span class="kart__gorev">{bilinen(k.kisi.bolum) ?? bilinen(k.kisi.birim)}</span>}
+                    </span>
+                  )}
                   <span class="kart__rol">{rolOzeti(k, kisalt)}</span>
                 </a>
               </li>
@@ -101,7 +106,7 @@ const paragraflar = (s: string | null) => (s ? s.split(/\n{2,}/).map((p) => p.tr
                         {k.roller.map((r) => (
                           <li>
                             <span class:list={["rol", `rol--${r.tur}`]}>{r.tur === "konusmaci" ? "Konuşmacı" : "Moderatör"}</span>
-                            <a href={yol(`/${yil}/program/#${r.oturum.id}`)}>{m(r.oturum.baslik)}</a>
+                            <a href={yol(`/${yil}/program/#${r.oturum.id}`)}>{oturumEtiketi(r.oturum, k.kisi) === m(r.oturum.baslik) ? m(r.oturum.baslik) : "Programda göster"}</a>
                             <span class="detay__zaman">
                               <Icon ad="clock" boyut={16} />
                               {gunAyYaz(r.oturum.baslangic)}, {oturumSaati(r.oturum)}
@@ -246,6 +251,7 @@ const paragraflar = (s: string | null) => (s ? s.split(/\n{2,}/).map((p) => p.tr
   }
   .kart__ad { font-family: var(--font-heading); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
   .kart__kurum { font-size: var(--fs-small); color: var(--text-2); }
+  .kart__gorev { display: block; margin-top: 2px; color: var(--text-muted); }
   .kart__rol {
     padding: 2px var(--space-3);
     border-radius: var(--r-full);

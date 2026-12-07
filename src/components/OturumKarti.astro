@@ -12,7 +12,7 @@ import type { KisiT, OturumT } from "../veri/semalar";
 import type { TakvimOlayi } from "../veri/takvim";
 import { googleTakvimUrl } from "../veri/takvim";
 import { TUR_GORSEL, oturumSaati, takvimlik, zamanli } from "../veri/program-bilgi";
-import { bilinen, gorunenAd, m, saatYaz } from "../veri/yardimci";
+import { baslikKisiAdiMi, bilinen, gorunenAd, m, saatYaz } from "../veri/yardimci";
 import { yol } from "../veri/gezinme";
 
 interface Props {
@@ -35,6 +35,9 @@ const konusmacilar = o.konusmacilar
   .map((k) => ({ kisi: kisiler.get(k.kisiId), konu: bilinen(k.konu) }))
   .filter((k): k is { kisi: KisiT; konu: string | null } => Boolean(k.kisi));
 const kisiHref = (k: KisiT) => yol(`/${yil}/konusmacilar/#${k.id}`);
+// Başlık tek konuşmacının adıysa: başlıkta ad (sitedeki biçimiyle), altta yalnızca kurum ve görev
+const adKisi = konusmacilar.length === 1 && baslikKisiAdiMi(m(o.baslik), konusmacilar[0].kisi) ? konusmacilar[0].kisi : null;
+const baslik = adKisi ? gorunenAd(adKisi) : m(o.baslik);
 ---
 
 <li
@@ -75,7 +78,7 @@ const kisiHref = (k: KisiT) => yol(`/${yil}/konusmacilar/#${k.id}`);
             </span>
             <div class="oturum__bas-metin">
               <span class="oturum__durum" data-durum-rozet hidden />
-              <h3 class="oturum__baslik">{m(o.baslik)}</h3>
+              <h3 class="oturum__baslik">{baslik}</h3>
             </div>
           </div>
 
@@ -110,10 +113,18 @@ const kisiHref = (k: KisiT) => yol(`/${yil}/konusmacilar/#${k.id}`);
                 <li>
                   <a href={kisiHref(kisi)} class="kisi">
                     <Avatar kisi={kisi} yil={yil} boyut={40} />
-                    <span>
-                      <span class="kisi__ad">{gorunenAd(kisi)}</span>
-                      <span class="kisi__alt">{konu ?? m(kisi.kurum)}</span>
-                    </span>
+                    {adKisi ? (
+                      <span>
+                        <span class="kisi__ad">{bilinen(kisi.kurum)}</span>
+                        {(bilinen(kisi.bolum) ?? bilinen(kisi.birim)) && <span class="kisi__alt">{bilinen(kisi.bolum) ?? bilinen(kisi.birim)}</span>}
+                        <span class="sr-only">: {gorunenAd(kisi)} profili</span>
+                      </span>
+                    ) : (
+                      <span>
+                        <span class="kisi__ad">{gorunenAd(kisi)}</span>
+                        <span class="kisi__alt">{konu ?? m(kisi.kurum)}</span>
+                      </span>
+                    )}
                   </a>
                 </li>
               ))}

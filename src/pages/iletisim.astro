@@ -9,18 +9,17 @@ import SosyalIkon from "../components/SosyalIkon.astro";
 import Icon from "../components/Icon.astro";
 import { aktifYil, veriyiAl } from "../veri/yukle";
 import { yol } from "../veri/gezinme";
-import { bilinen, yerTutucuMu } from "../veri/yardimci";
+import { bilinen, telefonLinki, telefonYaz, yerTutucuMu } from "../veri/yardimci";
 
 const { site } = veriyiAl();
 const { yil } = aktifYil();
 const ilt = site.iletisim;
 const konu = encodeURIComponent(`Çalıştay ${yil} - Soru`);
-const tel = (t: string) => `tel:${t.replace(/[^\d+]/g, "")}`;
 const eposta = yerTutucuMu(ilt.eposta) ? null : ilt.eposta;
-const telefon = ilt.telefon && !yerTutucuMu(ilt.telefon) ? ilt.telefon : null;
+const telefonlar = ilt.telefonlar;
 const adres = bilinen(ilt.adres);
 const sorumlular = ilt.sorumlular.filter((s) => !yerTutucuMu(s.adSoyad));
-const bilgiVar = Boolean(eposta || telefon || adres || sorumlular.length);
+const bilgiVar = Boolean(eposta || telefonlar.length || adres || sorumlular.length);
 const AG = { x: "X", instagram: "Instagram", linkedin: "LinkedIn", youtube: "YouTube", facebook: "Facebook" } as const;
 ---
 
@@ -30,7 +29,7 @@ const AG = { x: "X", instagram: "Instagram", linkedin: "LinkedIn", youtube: "You
     {
       bilgiVar ? (
         <div class="izgara">
-          {(eposta || telefon || adres) && (
+          {(eposta || telefonlar.length > 0 || adres) && (
             <section class="kart" aria-labelledby="genel">
               <h2 id="genel">Genel iletişim</h2>
               <ul class="liste">
@@ -40,12 +39,12 @@ const AG = { x: "X", instagram: "Instagram", linkedin: "LinkedIn", youtube: "You
                     <a href={`mailto:${eposta}?subject=${konu}`}>{eposta}</a>
                   </li>
                 )}
-                {telefon && (
+                {telefonlar.map((t) => (
                   <li>
                     <Icon ad="phone" />
-                    <a href={tel(telefon)}>{telefon}</a>
+                    <a href={telefonLinki(t)}>{telefonYaz(t)}</a>
                   </li>
-                )}
+                ))}
                 {adres && (
                   <li>
                     <Icon ad="map-pin" />
@@ -69,7 +68,7 @@ const AG = { x: "X", instagram: "Instagram", linkedin: "LinkedIn", youtube: "You
                 {s.telefon && !yerTutucuMu(s.telefon) && (
                   <li>
                     <Icon ad="phone" />
-                    <a href={tel(s.telefon)}>{s.telefon}</a>
+                    <a href={telefonLinki(s.telefon)}>{telefonYaz(s.telefon)}</a>
                   </li>
                 )}
               </ul>

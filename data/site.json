@@ -20,7 +20,11 @@
     "url": "https://www.ahievran.edu.tr"
   },
   "iletisim": {
-    "eposta": "oznur.akgis@ahievran.edu.tr",
+    "eposta": "ahievran.cesuam@gmail.com",
+    "telefonlar": [
+      "03862804060",
+      "03862804503"
+    ],
     "adres": {
       "tr": "[ADRES]"
     },

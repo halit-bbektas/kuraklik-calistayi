@@ -7,7 +7,7 @@
  */
 import Icon from "./Icon.astro";
 import { aktifYil, veriyiAl } from "../veri/yukle";
-import { aktifMi, anaMenu, yol } from "../veri/gezinme";
+import { aktifMi, anaMenu, basvuruHedefi, yol } from "../veri/gezinme";
 import { m } from "../veri/yardimci";
 import { s, type Dil } from "../i18n/sozluk";
 
@@ -18,13 +18,13 @@ interface Props {
 const { dil = "tr", ceviriHref } = Astro.props;
 const t = s(dil);
 const { site, logolar } = veriyiAl();
-const { yil } = aktifYil();
+const { yil, etkinlik } = aktifYil();
 const kaeu = logolar.find((l) => l.id === "kaeu");
 const menu = anaMenu(yil, dil);
 const digerDil: Dil = dil === "tr" ? "en" : "tr";
 const dilSecici = site.diller.includes(digerDil) && ceviriHref;
 const gecerli = Astro.url.pathname;
-const basvuruHref = yol(`/${yil}/basvuru/`);
+const basvuru = basvuruHedefi(etkinlik, yil);
 ---
 
 <header class="ust" data-ust>
@@ -50,8 +50,8 @@ const basvuruHref = yol(`/${yil}/basvuru/`);
           ))
         }
       </ul>
-      <a class="buton buton--birincil menu__cta" href={basvuruHref} data-goster="basvuruAcik sonGunler">
-        {t.basvur} <Icon ad="arrow-right" />
+      <a class="buton buton--birincil menu__cta" href={basvuru.href} {...basvuru.nitelik} data-goster="basvuruAcik sonGunler">
+        {t.basvur} <Icon ad="arrow-right" />{basvuru.harici && <span class="sr-only">(yeni sekmede açılır)</span>}
       </a>
     </nav>
 
@@ -64,8 +64,8 @@ const basvuruHref = yol(`/${yil}/basvuru/`);
       )
     }
 
-    <a class="buton buton--birincil ust__cta" href={basvuruHref} data-goster="basvuruAcik sonGunler">
-      {t.basvur} <Icon ad="arrow-right" />
+    <a class="buton buton--birincil ust__cta" href={basvuru.href} {...basvuru.nitelik} data-goster="basvuruAcik sonGunler">
+      {t.basvur} <Icon ad="arrow-right" />{basvuru.harici && <span class="sr-only">(yeni sekmede açılır)</span>}
     </a>
 
     <button class="menu-dugme" type="button" aria-expanded="false" aria-controls="ana-menu" data-menu-dugme data-ac-metin={t.menuAc} data-kapat-metin={t.menuKapat}>

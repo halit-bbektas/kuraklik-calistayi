@@ -6,8 +6,42 @@
       "en": "Organising Committee"
     },
     "sira": 1,
-    "siralama": "unvan-soyad",
-    "_not": "Üyeler kisiler.json'a eklenip buraya kisiId ile yazılır.",
-    "uyeler": []
+    "siralama": "elle",
+    "_not": "Sıra, düzenleme ekibinin verdiği sıradır (elle). Kurum bilgileri gelince kisiler.json'a yazılır.",
+    "uyeler": [
+      {
+        "kisiId": "karahocagil-mustafa-kasim"
+      },
+      {
+        "kisiId": "toprak-ahmet-suad"
+      },
+      {
+        "kisiId": "gunes-ali"
+      },
+      {
+        "kisiId": "acikgoz-erkaya-ilkay"
+      },
+      {
+        "kisiId": "ilter-huseyin"
+      },
+      {
+        "kisiId": "demir-ismail"
+      },
+      {
+        "kisiId": "akgis-ilhan-oznur"
+      },
+      {
+        "kisiId": "kaya-tayfun"
+      },
+      {
+        "kisiId": "ozaltun-demet-hayriye"
+      },
+      {
+        "kisiId": "guler-begum"
+      },
+      {
+        "kisiId": "bahadir-huseyin"
+      }
+    ]
   }
 ]

@@ -1,15 +1,16 @@
 ---
 /**
  * Mobil sabit "Başvur" çubuğu: yalnızca < 768 px ve başvuru açıkken görünür.
- * Başvuru BİLGİ sayfasına götürür (önce koşullar, sonra form). Başvuru sayfasının kendisinde üretilmez.
+ * Form linki varsa doğrudan Google Form'a, yoksa başvuru sayfasına götürür.
  */
 import Icon from "./Icon.astro";
 import { aktifYil } from "../veri/yukle";
-import { yol } from "../veri/gezinme";
+import { basvuruHedefi } from "../veri/gezinme";
 import { gunAyYaz } from "../veri/yardimci";
 
 const { etkinlik: e, yil } = aktifYil();
 const kapanis = e.basvuru.kapanis;
+const basvuru = basvuruHedefi(e, yil);
 ---
 
 <aside class="sabit-cta" aria-label="Başvuru hatırlatması" data-goster="basvuruAcik sonGunler" data-sabit-cta>
@@ -18,8 +19,8 @@ const kapanis = e.basvuru.kapanis;
       kapanis && <span class="sabit-cta__tarih"> · son gün {gunAyYaz(kapanis)}</span>
     }
   </p>
-  <a class="buton buton--birincil sabit-cta__dugme" href={yol(`/${yil}/basvuru/`)}>
-    Başvur <Icon ad="arrow-right" />
+  <a class="buton buton--birincil sabit-cta__dugme" href={basvuru.href} {...basvuru.nitelik}>
+    Başvur <Icon ad="arrow-right" />{basvuru.harici && <span class="sr-only">(yeni sekmede açılır)</span>}
   </a>
 </aside>
 

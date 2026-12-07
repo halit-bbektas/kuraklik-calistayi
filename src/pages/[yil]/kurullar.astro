@@ -42,7 +42,7 @@ const kurulAdlari = kurullar.map((k) => m(k.kurul.ad)).join(" ve ");
   <SayfaBasi
     baslik="Kurullar"
     ustSatir={`${e.sira ? `${e.sira}. ` : ""}Çalıştay · ${yil}`}
-    aciklama={uyeVar ? `${kurulAdlari}. Üyeler unvan ve soyada göre sıralanmıştır.` : `${kurulAdlari} üyeleri yakında açıklanacak.`}
+    aciklama={uyeVar ? `${kurulAdlari} üyeleri.` : `${kurulAdlari} üyeleri yakında açıklanacak.`}
     yil={yil}
     guncelHref={yol(`/${v.site.aktifYil}/kurullar/`)}
   />

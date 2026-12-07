@@ -13,7 +13,7 @@ import { aktifYil, veriyiAl } from "../veri/yukle";
 import { altMenu } from "../veri/gezinme";
 import { duyuruListesi } from "../veri/icerik-bilgi";
 import { s as sz, type Dil } from "../i18n/sozluk";
-import { bilinen, m, yerTutucuMu } from "../veri/yardimci";
+import { bilinen, m, telefonLinki, telefonYaz, yerTutucuMu } from "../veri/yardimci";
 
 interface Props {
   yil?: number; // sayfanın yılı: logo şeridi ve destek ibaresi o yıldan (destek girilmiş yılda TÜBİTAK görünür)
@@ -29,13 +29,12 @@ const dil: Dil = Astro.props.dil ?? "tr";
 const t = sz(dil);
 const ilt = site.iletisim;
 const konu = encodeURIComponent(`Çalıştay ${yil} - Soru`);
-const telLink = (t: string) => `tel:${t.replace(/[^\d+]/g, "")}`;
 const AG_ADI = { x: "X", instagram: "Instagram", linkedin: "LinkedIn", youtube: "YouTube", facebook: "Facebook" } as const;
 const eposta = yerTutucuMu(ilt.eposta) ? null : ilt.eposta;
-const telefon = ilt.telefon && !yerTutucuMu(ilt.telefon) ? ilt.telefon : null;
+const telefonlar = ilt.telefonlar;
 const adres = bilinen(ilt.adres);
 const sorumlular = ilt.sorumlular.filter((s) => !yerTutucuMu(s.adSoyad));
-const iletisimVar = Boolean(eposta || telefon || sorumlular.length);
+const iletisimVar = Boolean(eposta || telefonlar.length || sorumlular.length);
 const duyuruVar = duyuruListesi(v).length > 0; // boş duyuru sayfasına link verilmez
 const ibare = etkinlik.destek ? bilinen(etkinlik.destek.ibare) : null;
 const seritPaydaslar = etkinlik.paydaslar.filter((p) => p.rol !== "duzenleyen"); // düzenleyen gösterilmez
@@ -88,12 +87,12 @@ const seritVar = seritPaydaslar.length > 0 || Boolean(ibare);
             )
           }
           {
-            telefon && (
+            telefonlar.map((t) => (
               <li>
                 <Icon ad="phone" boyut={20} />
-                <a href={telLink(telefon)}>{telefon}</a>
+                <a href={telefonLinki(t)}>{telefonYaz(t)}</a>
               </li>
-            )
+            ))
           }
           {
             sorumlular.map((s) => (

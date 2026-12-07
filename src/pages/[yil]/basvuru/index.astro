@@ -15,7 +15,7 @@ import Bilinmiyor from "../../../components/Bilinmiyor.astro";
 import Icon from "../../../components/Icon.astro";
 import { veriyiAl } from "../../../veri/yukle";
 import { yol } from "../../../veri/gezinme";
-import { bilinen, m, tarihYaz, yerTutucuMu } from "../../../veri/yardimci";
+import { bilinen, m, tarihYaz, telefonLinki, telefonYaz, yerTutucuMu } from "../../../veri/yardimci";
 import { tarihAraligi, yerMetni } from "../../../veri/etkinlik-bilgi";
 
 export const getStaticPaths = (() =>
@@ -28,6 +28,7 @@ const b = e.basvuru;
 const aktif = yil === v.site.aktifYil;
 const formUrl = b.formUrl && !yerTutucuMu(b.formUrl) ? b.formUrl : null;
 const eposta = yerTutucuMu(v.site.iletisim.eposta) ? null : v.site.iletisim.eposta;
+const telefonlar = v.site.iletisim.telefonlar;
 // Yan kutu: çalıştayın tarihi, yeri ve (biliniyorsa) katılım belgesi
 const bilgiler: { ikon: string; terim: string; deger: string }[] = [
   { ikon: "calendar", terim: "Tarih", deger: tarihAraligi(e) },
@@ -160,6 +161,19 @@ const KAPALI = "basvuruKapandi etkinlikGunu arsiv";
                     </dd>
                   </div>
                 )}
+                {telefonlar.length > 0 && (
+                  <div>
+                    <dt>
+                      <Icon ad="phone" boyut={16} />
+                      Telefon
+                    </dt>
+                    <dd class="yan-telefonlar">
+                      {telefonlar.map((t) => (
+                        <a href={telefonLinki(t)}>{telefonYaz(t)}</a>
+                      ))}
+                    </dd>
+                  </div>
+                )}
               </dl>
             )
           }
@@ -247,6 +261,7 @@ const KAPALI = "basvuruKapandi etkinlikGunu arsiv";
   }
   .ozet dt :global(.ikon) { color: var(--primary-600); }
   .ozet dd { margin: var(--space-1) 0 0; font-weight: 600; overflow-wrap: anywhere; }
+  .yan-telefonlar { display: grid; gap: var(--space-1); }
   .sss-link { margin-top: var(--space-6); font-size: var(--fs-small); color: var(--text-2); }
   .yan-link { width: 100%; }
 </style>

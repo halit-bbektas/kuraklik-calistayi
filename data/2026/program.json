@@ -24,8 +24,8 @@
   "oturumlar": [
     {
       "id": "g1-kayit",
-      "baslangic": "2026-12-22",
-      "bitis": null,
+      "baslangic": "2026-12-22T09:30:00+03:00",
+      "bitis": "2026-12-22T10:00:00+03:00",
       "tur": "kayit",
       "baslik": {
         "tr": "Kayıt ve Karşılama"
@@ -46,8 +46,13 @@
       "bitis": "2026-12-22T11:30:00+03:00",
       "tur": "oturum",
       "baslik": {
-        "tr": "Davetli Konuşmacı I"
-      }
+        "tr": "Gürsel Erul"
+      },
+      "konusmacilar": [
+        {
+          "kisiId": "erul-gursel"
+        }
+      ]
     },
     {
       "id": "g1-davetli-2",
@@ -55,8 +60,13 @@
       "bitis": "2026-12-22T12:00:00+03:00",
       "tur": "oturum",
       "baslik": {
-        "tr": "Davetli Konuşmacı II"
-      }
+        "tr": "Prof. Dr. Seçil Özkan"
+      },
+      "konusmacilar": [
+        {
+          "kisiId": "ozkan-secil"
+        }
+      ]
     },
     {
       "id": "g1-ogle",
@@ -96,8 +106,8 @@
     },
     {
       "id": "g2-kayit",
-      "baslangic": "2026-12-23",
-      "bitis": null,
+      "baslangic": "2026-12-23T09:30:00+03:00",
+      "bitis": "2026-12-23T10:00:00+03:00",
       "tur": "kayit",
       "baslik": {
         "tr": "Kayıt ve Karşılama"
@@ -159,8 +169,8 @@
     },
     {
       "id": "g3-ortak-acilis",
-      "baslangic": "2026-12-24",
-      "bitis": null,
+      "baslangic": "2026-12-24T09:30:00+03:00",
+      "bitis": "2026-12-24T10:00:00+03:00",
       "tur": "acilis",
       "baslik": {
         "tr": "UNİKOP Bölgesel Kalkınma Sempozyumu ile Ortak Açılış Programı"

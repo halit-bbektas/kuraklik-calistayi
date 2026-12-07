@@ -5,7 +5,7 @@
  */
 import type { KisiT, OturumT, ProgramT } from "./semalar";
 import type { YilVerisi } from "./yukle";
-import { bilinen } from "./yardimci";
+import { baslikKisiAdiMi, bilinen, gunAyYaz, m, saatYaz } from "./yardimci";
 
 export type KonusmaciRolu = { tur: "konusmaci" | "moderator"; oturum: OturumT; konu: string | null };
 export type Konusmaci = { kisi: KisiT; roller: KonusmaciRolu[]; davetli: boolean };
@@ -42,5 +42,12 @@ export function rolOzeti(k: Konusmaci, kisalt: (o: OturumT) => string): string {
   if (!k.roller.length) return "Davetli konuşmacı";
   const r = k.roller[0];
   const ek = k.roller.length > 1 ? ` (+${k.roller.length - 1})` : "";
-  return `${r.tur === "konusmaci" ? "Konuşmacı" : "Moderatör"} · ${kisalt(r.oturum)}${ek}`;
+  const yer = oturumEtiketi(r.oturum, k.kisi, kisalt);
+  return `${r.tur === "konusmaci" ? "Konuşmacı" : "Moderatör"} · ${yer}${ek}`;
+}
+
+/** Oturumun adı kişinin kendi adıysa onu tekrarlamak yerine gün ve saati verir: "22 Aralık, 11:00" */
+export function oturumEtiketi(o: OturumT, kisi: KisiT, kisalt: (o: OturumT) => string = (x) => m(x.baslik)): string {
+  if (!baslikKisiAdiMi(m(o.baslik), kisi)) return kisalt(o);
+  return o.baslangic.includes("T") ? `${gunAyYaz(o.baslangic)}, ${saatYaz(o.baslangic)}` : gunAyYaz(o.baslangic);
 }

@@ -60,7 +60,7 @@ export const Site = nesne({
   kurum: nesne({ ad: L, url: z.url() }),
   iletisim: nesne({
     eposta: Eposta,
-    telefon: z.string().optional(),
+    telefonlar: z.array(z.string().regex(/^0\d{10}$/, "Telefon 03862804060 biçiminde (11 hane) olmalı")).default([]),
     adres: L,
     sorumlular: z.array(nesne({ adSoyad: z.string(), gorev: L, eposta: Eposta, telefon: z.string().optional() })),
   }),

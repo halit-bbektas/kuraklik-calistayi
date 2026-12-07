@@ -157,3 +157,12 @@ export function mdLite(md: string, ustDuzey = 2, onEk = ""): string {
     })
     .join("\n");
 }
+
+/** "03862804060" → "0386 280 40 60" (ekranda okunur biçim) */
+export const telefonYaz = (t: string): string => t.replace(/^(\d{4})(\d{3})(\d{2})(\d{2})$/, "$1 $2 $3 $4");
+/** "03862804060" → "tel:+903862804060" */
+export const telefonLinki = (t: string): string => `tel:+90${t.replace(/\D/g, "").replace(/^0/, "")}`;
+
+/** Oturum başlığı, konuşmacının kendi adı mı? ("Gürsel Erul" ↔ Gürsel ERUL) — öyleyse ad tekrar yazılmaz. */
+export const baslikKisiAdiMi = (baslik: string, k: KisiT): boolean =>
+  aramaMetni(baslik).replace(/\s+/g, " ").trim() === aramaMetni(gorunenAd(k));

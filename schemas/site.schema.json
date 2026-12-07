@@ -115,8 +115,13 @@
             }
           ]
         },
-        "telefon": {
-          "type": "string"
+        "telefonlar": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^0\\d{10}$"
+          }
         },
         "adres": {
           "type": "object",

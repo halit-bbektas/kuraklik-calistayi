@@ -1,5 +1,5 @@
 {
-  "_not": "Bilinmeyenler [ ] / null: salon, bina, yerleşke, katılım belgesi, öğrenci koşulları, kayıt ve 3. gün saatleri.",
+  "_not": "Bilinmeyenler [ ] / null: salon, bina, yerleşke, katılım belgesi, öğrenci koşulları, 3. gün sempozyum ve öğle arası saatleri.",
   "yil": 2026,
   "ad": {
     "tr": "Kuraklık ve Sürdürülebilir Su Yönetimi Öğrenci Çalıştayı"

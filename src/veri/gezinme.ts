@@ -7,6 +7,15 @@
 export const yol = (p: string): string => `${import.meta.env.BASE_URL.replace(/\/$/, "")}${p}`;
 
 import { s, type Dil } from "../i18n/sozluk";
+import type { EtkinlikT } from "./semalar";
+
+/** "Başvur" düğmelerinin hedefi: form linki varsa doğrudan Google Form (yeni sekme), yoksa başvuru sayfası. */
+export const basvuruHedefi = (e: EtkinlikT, yil: number) => {
+  const form = e.basvuru.formUrl;
+  return form && !/\[[^\]]*\]/.test(form)
+    ? { href: form, harici: true, nitelik: { target: "_blank", rel: "noopener noreferrer" } }
+    : { href: yol(`/${yil}/basvuru/`), harici: false, nitelik: {} };
+};
 
 export type MenuOgesi = { etiket: string; href: string };
 
