@@ -29,7 +29,10 @@
     "ad": "Ali",
     "soyad": "Güneş",
     "kurum": {
-      "tr": "[KURUM]"
+      "tr": "Kırşehir Ahi Evran Üniversitesi"
+    },
+    "birim": {
+      "tr": "Rektör Yardımcısı"
     }
   },
   {
@@ -47,7 +50,10 @@
     "ad": "Hüseyin",
     "soyad": "İlter",
     "kurum": {
-      "tr": "[KURUM]"
+      "tr": "Kırşehir Ahi Evran Üniversitesi"
+    },
+    "birim": {
+      "tr": "Genel Sekreter"
     }
   },
   {
