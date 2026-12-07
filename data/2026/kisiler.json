@@ -13,11 +13,14 @@
   },
   {
     "id": "toprak-ahmet-suad",
-    "unvan": "Öğr. Gör.",
+    "unvan": "",
     "ad": "Ahmet Suad",
     "soyad": "Toprak",
     "kurum": {
-      "tr": "[KURUM]"
+      "tr": "KOP Bölge Kalkınma İdaresi"
+    },
+    "birim": {
+      "tr": "Başkan Yardımcısı"
     }
   },
   {
