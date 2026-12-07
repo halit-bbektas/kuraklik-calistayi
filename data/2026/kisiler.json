@@ -39,10 +39,7 @@
     "id": "acikgoz-erkaya-ilkay",
     "unvan": "Prof. Dr.",
     "ad": "İlkay",
-    "soyad": "Açıkgöz Erkaya",
-    "kurum": {
-      "tr": "[KURUM]"
-    }
+    "soyad": "Açıkgöz Erkaya"
   },
   {
     "id": "ilter-huseyin",
@@ -60,55 +57,37 @@
     "id": "demir-ismail",
     "unvan": "Doç. Dr.",
     "ad": "İsmail",
-    "soyad": "Demir",
-    "kurum": {
-      "tr": "[KURUM]"
-    }
+    "soyad": "Demir"
   },
   {
     "id": "akgis-ilhan-oznur",
     "unvan": "Doç. Dr.",
     "ad": "Öznur",
-    "soyad": "Akgiş İlhan",
-    "kurum": {
-      "tr": "[KURUM]"
-    }
+    "soyad": "Akgiş İlhan"
   },
   {
     "id": "kaya-tayfun",
     "unvan": "Doç. Dr.",
     "ad": "Tayfun",
-    "soyad": "Kaya",
-    "kurum": {
-      "tr": "[KURUM]"
-    }
+    "soyad": "Kaya"
   },
   {
     "id": "ozaltun-demet-hayriye",
     "unvan": "Dr. Öğr. Üyesi",
     "ad": "Demet Hayriye",
-    "soyad": "Özaltun",
-    "kurum": {
-      "tr": "[KURUM]"
-    }
+    "soyad": "Özaltun"
   },
   {
     "id": "guler-begum",
     "unvan": "Dr. Öğr. Üyesi",
     "ad": "Begüm",
-    "soyad": "Güler",
-    "kurum": {
-      "tr": "[KURUM]"
-    }
+    "soyad": "Güler"
   },
   {
     "id": "bahadir-huseyin",
     "unvan": "Öğr. Gör.",
     "ad": "Hüseyin",
-    "soyad": "Bahadır",
-    "kurum": {
-      "tr": "[KURUM]"
-    }
+    "soyad": "Bahadır"
   },
   {
     "id": "erul-gursel",

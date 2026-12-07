@@ -1,5 +1,5 @@
 {
-  "_not": "Bilinmeyenler [ ] / null: katılım belgesi, öğrenci koşulları, 3. gün sempozyum ve öğle arası saatleri. Salon/yerleşke ayrıca belirtilmedi (yer: Kongre ve Kültür Merkezi).",
+  "_not": "Bilinmeyenler: 3. gün sempozyum ve öğle arası saatleri. Katılım belgesi bilgisi verilmeyecek; başvuru koşulu yok (herkes başvurabilir).",
   "yil": 2026,
   "ad": {
     "tr": "Kuraklık ve Sürdürülebilir Su Yönetimi Öğrenci Çalıştayı"
@@ -85,9 +85,6 @@
     "kapanis": null,
     "kontenjanDoldu": false,
     "sonGunUyarisi": 3,
-    "belge": {
-      "tr": "[Katılım belgesi verilir mi, nasıl?]"
-    },
     "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdA9MYbvbi9eJS0SSsy2ZWYB5ZXhIxJh42cdqO2Ln7_2_jMtw/viewform?usp=publish-editor",
     "roller": [
       {
@@ -97,7 +94,7 @@
         },
         "kosullar": [
           {
-            "tr": "[Koşul]"
+            "tr": "Herhangi bir başvuru koşulu yoktur; herkes başvurabilir."
           }
         ]
       }

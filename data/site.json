@@ -26,7 +26,7 @@
       "03862804503"
     ],
     "adres": {
-      "tr": "[ADRES]"
+      "tr": "Kırşehir Ahi Evran Üniversitesi, Bağbaşı Yerleşkesi, 40100 Kırşehir"
     },
     "sorumlular": []
   },
@@ -43,6 +43,5 @@
       "ag": "facebook",
       "url": "https://www.facebook.com/ahievranedutr"
     }
-  ],
-  "etiket": "[#ÖzgünEtiket]"
+  ]
 }

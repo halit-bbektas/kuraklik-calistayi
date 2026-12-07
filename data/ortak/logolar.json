@@ -11,13 +11,13 @@
     "oran": 1
   },
   {
-    "_not": "Geçici PNG (300×120). Resmî SVG ve web adresi istenecek.",
+    "_not": "Geçici PNG (300×120). Resmî SVG istenecek; web adresi yok (link verilmez).",
     "id": "unikop",
     "ad": {
       "tr": "KOP Bölgesi Üniversiteler Birliği (UNİKOP)"
     },
     "dosya": "/logolar/unikop.png",
-    "url": "[URL]",
+    "url": null,
     "oran": 2.5
   },
   {

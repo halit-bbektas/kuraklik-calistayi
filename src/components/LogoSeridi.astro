@@ -53,7 +53,7 @@ const gruplar = GRUPLAR.map((g) => ({
             );
             return (
               <li>
-                {yerTutucuMu(logo.url) ? (
+                {!logo.url || yerTutucuMu(logo.url) ? (
                   resim
                 ) : (
                   <a href={logo.url} target="_blank" rel="noopener noreferrer">

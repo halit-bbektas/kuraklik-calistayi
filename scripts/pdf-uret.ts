@@ -12,7 +12,9 @@ import { chromium } from "playwright-core";
 
 const KOK = process.cwd();
 const DIST = join(KOK, "dist");
-const site = JSON.parse(readFileSync(join(KOK, "data/site.json"), "utf8")) as { tabanYol?: string };
+const site = JSON.parse(readFileSync(join(KOK, "data/site.json"), "utf8")) as { tabanYol?: string; alanAdi: string };
+// PDF'teki site içi linkler yerel sunucuya değil gerçek alan adına gitmeli; alan adı yoksa link kaldırılır
+const alanAdi = site.alanAdi.includes("[") ? null : site.alanAdi.replace(/\/$/, "");
 const taban = (site.tabanYol ?? "/").replace(/\/?$/, "/");
 
 const TUR: Record<string, string> = {
@@ -60,6 +62,14 @@ try {
     const sayfa = await tarayici.newPage();
     await sayfa.goto(`http://127.0.0.1:${port}${taban}${yil}/program/`, { waitUntil: "networkidle" });
     await sayfa.emulateMedia({ media: "print" });
+    await sayfa.evaluate((alan) => {
+      for (const a of document.querySelectorAll<HTMLAnchorElement>("a[href]")) {
+        const u = new URL(a.href);
+        if (u.origin !== location.origin) continue;
+        if (alan) a.href = alan + u.pathname + u.search + u.hash;
+        else a.removeAttribute("href");
+      }
+    }, alanAdi);
     const hedefKlasor = join(KOK, "public/docs", yil);
     mkdirSync(hedefKlasor, { recursive: true });
     await sayfa.pdf({

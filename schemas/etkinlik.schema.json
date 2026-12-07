@@ -767,7 +767,6 @@
       "required": [
         "acilis",
         "kapanis",
-        "belge",
         "formUrl",
         "roller",
         "bildiri"

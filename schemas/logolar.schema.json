@@ -45,14 +45,22 @@
         ]
       },
       "url": {
+        "default": null,
         "anyOf": [
           {
-            "type": "string",
-            "format": "uri"
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uri"
+              },
+              {
+                "type": "string",
+                "pattern": "^\\[[^\\]]*\\]$"
+              }
+            ]
           },
           {
-            "type": "string",
-            "pattern": "^\\[[^\\]]*\\]$"
+            "type": "null"
           }
         ]
       },
@@ -76,7 +84,6 @@
       "id",
       "ad",
       "dosya",
-      "url",
       "oran"
     ],
     "additionalProperties": false

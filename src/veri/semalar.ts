@@ -78,7 +78,7 @@ export const Logolar = z.array(
     dosya: Yol,
     /** `dosya` hangi zemin için hazırlanmış? Beyaz logo → "koyu" (açık zeminde koyu kapsül içinde gösterilir) */
     dosyaKoyu: Yol.nullable().default(null), // koyu zemin (footer) için resmî monokrom varyant
-    url: Url,
+    url: Url.nullable().default(null), // null = web adresi yok, logo link olmadan gösterilir
     oran: z.number().positive(), // genişlik / yükseklik → optik denge hesabı
     optikOlcek: z.number().positive().default(1),
     kullanimNotu: z.string().optional(),
@@ -148,7 +148,7 @@ export const Etkinlik = nesne({
     kapanis: ISO.nullable(),
     kontenjanDoldu: z.boolean().default(false),
     sonGunUyarisi: z.number().int().min(0).default(3),
-    belge: L,
+    belge: L.optional(),
     formUrl: Url.nullable(),
     gomulu: z.boolean().default(false),
     roller: z.array(
@@ -183,7 +183,7 @@ export const Kisi = nesne({
   unvan: z.string().default(""), // "Prof. Dr.", "Doç. Dr.", "Dr. Öğr. Üyesi" …
   ad: z.string().min(1), // "Demet Hayriye"
   soyad: z.string().min(1), // "Yılmaz" (ekranda büyük harfe çevrilir)
-  kurum: L,
+  kurum: L.optional(),
   birim: L.optional(),
   bolum: L.optional(),
   foto: z.string().nullable().default(null), // src/assets/kisiler/<yıl>/ içindeki dosya adı
