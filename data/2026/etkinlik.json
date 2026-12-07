@@ -1,5 +1,5 @@
 {
-  "_not": "Bilinmeyenler [ ] / null: salon, bina, yerleşke, katılım belgesi, öğrenci koşulları, 3. gün sempozyum ve öğle arası saatleri.",
+  "_not": "Bilinmeyenler [ ] / null: katılım belgesi, öğrenci koşulları, 3. gün sempozyum ve öğle arası saatleri. Salon/yerleşke ayrıca belirtilmedi (yer: Kongre ve Kültür Merkezi).",
   "yil": 2026,
   "ad": {
     "tr": "Kuraklık ve Sürdürülebilir Su Yönetimi Öğrenci Çalıştayı"
@@ -56,15 +56,11 @@
   "baslangic": "2026-12-22",
   "bitis": "2026-12-24",
   "mekan": {
-    "yerleske": {
-      "tr": "[YERLEŞKE]"
-    },
+    "yerleske": null,
     "bina": {
-      "tr": "[BİNA]"
+      "tr": "Kırşehir Ahi Evran Üniversitesi Kongre ve Kültür Merkezi"
     },
-    "salon": {
-      "tr": "[SALON]"
-    },
+    "salon": null,
     "adres": {
       "tr": "Kırşehir, Türkiye"
     },

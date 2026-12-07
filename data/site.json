@@ -1,6 +1,6 @@
 {
   "_not": "Alan adı belli olunca yalnızca alanAdi değiştirilir (sonunda / olmadan). Canonical, OG, sitemap ve robots buradan üretilir.",
-  "alanAdi": "https://[ALAN_ADI]",
+  "alanAdi": "https://unikopogrenci.ahievran.edu.tr",
   "tabanYol": "/",
   "siteAdi": {
     "tr": "Kuraklık ve Sürdürülebilir Su Yönetimi Öğrenci Çalıştayı"
